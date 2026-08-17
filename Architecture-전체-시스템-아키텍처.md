@@ -11,7 +11,7 @@
 | 애플리케이션 | Spring Boot (`docker compose` 서비스명 `app`, 이미지 `upbid-app`) | Private EC2 (Docker) |
 | 영속 | MySQL 8.4 | RDS (Flyway `V1~V4`) |
 | 실시간 상태 | Redis 8.10 | 자체 호스팅 EC2 (자체 서명 인증서 + TLS, AOF) |
-| 파일 | 상품 이미지 | S3 `upbid-bucket` (presigned URL 업로드, CloudFront 없이 직접 서빙) |
+| 파일 | 상품, 프로필 이미지 등 | S3 `upbid-bucket` (presigned URL 업로드, CloudFront 없이 직접 서빙) |
 | 관측 | Prometheus, Grafana, Loki | 측정용 EC2 (프라이빗 서브넷, 배스천을 NAT로 사용) |
 | 외부 | 카카오 OAuth, NCP SENS(SMS), Slack Webhook | — |
 
