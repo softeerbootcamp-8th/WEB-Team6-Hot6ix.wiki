@@ -1,6 +1,6 @@
-# 12.6 부하 측정 환경 실행
+# 부하 측정 환경 실행
 
-> 자세한 원본은 저장소의 `backend/perf/README.md`에 있습니다. 측정 규약은 [6.1](Performance-부하-테스트-전략)과 [6.2](Performance-측정-지표)를 보세요.
+> 자세한 원본은 저장소의 `backend/perf/README.md`에 있습니다. 측정 규약은 [부하 테스트 전략과 환경](Performance-부하-테스트-전략)과 [측정 지표와 수집 방법](Performance-측정-지표)를 보세요.
 
 ## 이 환경이 무엇인가
 
@@ -67,7 +67,7 @@ backend/perf/
 
 ## 배포 서버에서 잴 때
 
-`docker-compose.perf-prod.yml`을 씁니다. 배포 앱에 측정용 손잡이를 넣으려면 GitHub Actions의 Repository variables를 바꾸고 재배포합니다 ([9.7](Infra-환경-분리와-환경-변수)).
+`docker-compose.perf-prod.yml`을 씁니다. 배포 앱에 측정용 손잡이를 넣으려면 GitHub Actions의 Repository variables를 바꾸고 재배포합니다 ([환경 분리와 환경 변수](Infra-환경-분리와-환경-변수)).
 
 > ⚠️ **서버에서 손으로 `.env`를 고치지 마세요.** CD가 `.env`를 append가 아니라 새로 쓰기 때문에 다음 배포에 지워지고, 그러면 재는 도중에 조건이 조용히 바뀝니다.
 

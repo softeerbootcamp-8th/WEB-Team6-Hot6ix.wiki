@@ -1,4 +1,4 @@
-# 5.4 Seed와 Cold Start 복구
+# Seed와 Cold Start 복구
 
 > **상태**: 작성 전 · **담당**: _(이름을 적어 주세요)_
 >

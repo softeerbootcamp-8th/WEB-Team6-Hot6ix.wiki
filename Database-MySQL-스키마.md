@@ -1,10 +1,10 @@
-# 8.1 MySQL 스키마
+# MySQL 스키마
 
 > 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
 > 코드가 바뀌면 이 페이지도 같이 고칩니다.
 
 
-MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 ([8.7](Database-Flyway-마이그레이션)).
+MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 ([Flyway 마이그레이션](Database-Flyway-마이그레이션)).
 
 - ERD: <https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY>
 - 원본: `backend/src/main/resources/db/migration/`
@@ -24,7 +24,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 
 ## 공통 컬럼
 
-`BaseEntity`를 상속하는 테이블은 `created_at`, `updated_at`, `deleted_at`을 갖습니다. **`deleted_at`이 soft delete 표시**입니다 ([8.8](Database-Soft-Delete-정책)).
+`BaseEntity`를 상속하는 테이블은 `created_at`, `updated_at`, `deleted_at`을 갖습니다. **`deleted_at`이 soft delete 표시**입니다 ([Soft Delete 정책](Database-Soft-Delete-정책)).
 
 `bids`, `auction_participants`, `deal_candidates`는 상속하지 않습니다. 기록 자체가 불변이라 수정·삭제 개념이 없기 때문입니다.
 
@@ -52,7 +52,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 | `store_name` | varchar(30) | |
 | `store_phone_number` | varchar(30) | |
 | `store_description` | varchar(100) | |
-| `sns_url`, `store_image_url` | text | URL이 길어질 수 있어 TEXT ([07.23](스크럼-2026-07-23)) |
+| `sns_url`, `store_image_url` | text | URL이 길어질 수 있어 TEXT ([데일리 스크럼 — 2026.07.23](스크럼-2026-07-23)) |
 
 ### `products`
 
@@ -131,7 +131,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 | `status` | enum(`WAITING`, `COMPLETED`, `FAILED`) | |
 | `completed_at`, `failed_at` | datetime(6) | |
 
-> 화면에 보이는 `IN_PROGRESS`는 **컬럼이 아니라 `(status, candidate_rank)`에서 계산**합니다 ([3.1](실시간-경매-상태와-전이-규칙)).
+> 화면에 보이는 `IN_PROGRESS`는 **컬럼이 아니라 `(status, candidate_rank)`에서 계산**합니다 ([경매 상태와 전이 규칙](실시간-경매-상태와-전이-규칙)).
 
 ## 없는 테이블
 
@@ -142,7 +142,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 | `outbox_events` | Outbox 패턴을 도입하지 않았습니다. Redis Stream의 최소 한 번 전달과 `request_id` 멱등 저장으로 대신합니다 |
 | `user_sessions` | 세션은 Redis(Spring Session)에 있습니다 |
 | `phone_verifications` | 인증 코드는 Redis에 TTL과 함께 둡니다 |
-| `notifications` | 알림은 저장하지 않기로 했습니다 ([07.29](스크럼-2026-07-29)) |
+| `notifications` | 알림은 저장하지 않기로 했습니다 ([데일리 스크럼 — 2026.07.29](스크럼-2026-07-29)) |
 
 ---
 

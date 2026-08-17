@@ -1,4 +1,4 @@
-# 11.12 share_code 재시도가 Hibernate 세션을 오염시킨 문제
+# share_code 재시도가 Hibernate 세션을 오염시킨 문제
 
 > **상태**: 작성 전 · **담당**: _(이름을 적어 주세요)_
 >

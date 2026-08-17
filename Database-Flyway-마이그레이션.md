@@ -1,4 +1,4 @@
-# 8.7 Flyway 마이그레이션
+# Flyway 마이그레이션
 
 > 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
 > 코드가 바뀌면 이 페이지도 같이 고칩니다.
@@ -70,7 +70,7 @@ implementation 'org.flywaydb:flyway-mysql'
 
 ## 관련 트러블슈팅
 
-[11.6 ddl-auto create로 인한 데이터 소실](TS-ddl-auto-데이터-소실)
+[ddl-auto create로 인한 데이터 소실](TS-ddl-auto-데이터-소실)
 
 ---
 

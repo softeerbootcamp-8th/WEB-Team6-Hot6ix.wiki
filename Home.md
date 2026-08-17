@@ -1,133 +1,96 @@
-<div align="center">
+# UpBid 위키
 
-# 📚 UpBid Wiki
+**"무엇을 만들었나"보다 "왜 이렇게 만들었나"를 남긴 곳입니다.**
 
-**입찰은 빠르게, 낙찰은 정확하게**
+링크와 QR 하나로 참여하는 SNS 연계 실시간 경매 서비스. 소프티어 부트캠프 8기 Team 6. Hot6ix.
 
-링크와 QR 하나로 참여하는 SNS 연계 실시간 경매 서비스
-
-**소프티어 부트캠프 8기 · Team 6. Hot6ix**
-
-![UpBid](https://github.com/user-attachments/assets/41de22a8-c9ff-4021-93dd-c0a7ce8162f3)
+[서비스](https://www.upbid.store) · [저장소](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix) · [Swagger](https://api.upbid.store/swagger-ui/index.html) · [ERD](https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY)
 
 ---
 
-### 🗂️ 이 위키는
+## 경매 한 판이 도는 길
 
-"무엇을 만들었나"보다 **"왜 이렇게 만들었나"**를 남기는 기술 문서 아카이브입니다.
-전체 목차는 좌측 사이드바(1~14번)에 있고, 아래는 가장 많이 찾는 문서 바로가기입니다.
+이 흐름의 각 단계가 곧 이 위키의 뼈대입니다. 어디가 궁금한지 골라서 들어가세요.
 
-</div>
+```mermaid
+flowchart TD
+  A["판매자가 방을 만들고<br/>링크와 QR을 공유한다"] --> B["참여자가 링크로 들어와<br/>약관에 동의하고 입장한다"]
+  B --> C["판매자가 물품을 시작한다<br/>한 방에 최대 3개"]
+  C --> D["참여자가 입찰한다"]
+  D --> E{"마감 직전<br/>입찰인가"}
+  E -->|"그렇다"| F["Soft Close<br/>그 물품만 연장"]
+  F --> D
+  E -->|"아니다"| G["서버 시간 기준으로<br/>마감한다"]
+  D --> H["결과가 모든 접속자에게<br/>실시간으로 퍼진다"]
+  H --> D
+  G --> I["최고 입찰자를<br/>낙찰자로 확정한다"]
+  I --> J["거래가 불발되면<br/>차순위로 넘어간다"]
+  J --> K["판매자가 방을 닫고<br/>결과가 기록으로 남는다"]
+```
 
-<table align="center">
-  <tr>
-    <td align="center" width="300">
-      <a href="Performance-부하-테스트-전략">
-        <img src="https://img.shields.io/badge/🚀_Performance-4A90E2?style=for-the-badge" alt="Performance" />
-      </a>
-      <br />
-      <sub>부하 테스트 129회, 병목 분석과 개선</sub>
-    </td>
-    <td align="center" width="300">
-      <a href="실시간-경매-Redis-Lua-원자적-입찰">
-        <img src="https://img.shields.io/badge/⚡_실시간_경매-F16728?style=for-the-badge" alt="실시간 경매" />
-      </a>
-      <br />
-      <sub>입찰 동시성, Redis Lua 원자적 입찰</sub>
-    </td>
-    <td align="center" width="300">
-      <a href="실시간-통신-SSE-도입-이유">
-        <img src="https://img.shields.io/badge/📡_실시간_통신-8E44AD?style=for-the-badge" alt="실시간 통신" />
-      </a>
-      <br />
-      <sub>SSE 도입 이유, 팬아웃, 가상 스레드</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="300">
-      <a href="Redis-도입-배경">
-        <img src="https://img.shields.io/badge/🧠_Redis_Architecture-D2422F?style=for-the-badge" alt="Redis Architecture" />
-      </a>
-      <br />
-      <sub>실시간 상태 원장, Key 설계, 정합성</sub>
-    </td>
-    <td align="center" width="300">
-      <a href="TS-Full-GC-멈춤">
-        <img src="https://img.shields.io/badge/🔥_Trouble_Shooting-C0392B?style=for-the-badge" alt="Trouble Shooting" />
-      </a>
-      <br />
-      <sub>OOM, Full GC 20.8초, 타임존 9시간</sub>
-    </td>
-    <td align="center" width="300">
-      <a href="Infra-AWS-구성">
-        <img src="https://img.shields.io/badge/☁️_Infrastructure-E67E22?style=for-the-badge" alt="Infrastructure" />
-      </a>
-      <br />
-      <sub>AWS 구성, CI/CD, 모니터링</sub>
-    </td>
-  </tr>
-</table>
-
-<div align="center">
+| 단계 | 여기서 무엇을 정해야 했나 | 문서 |
+| --- | --- | --- |
+| 공유하고 입장 | 공개 주소를 숫자 PK로 열어도 되나. 로그인은 어디서 요구하나 | [게스트는 어디까지](Auth-권한과-게스트-접근) |
+| 물품 시작 | 한 방에 몇 개까지 동시에 돌릴 수 있나 | [상태와 전이 규칙](실시간-경매-상태와-전이-규칙) |
+| **입찰** | **같은 물품에 몰리면 누가 이기나** | [입찰 정책](실시간-경매-입찰-정책과-검증) · [비관적 락](실시간-경매-입찰-동시성-비관적-락) · [Redis Lua](실시간-경매-Redis-Lua-원자적-입찰) |
+| **실시간 전파** | **서버가 여러 대여도 모두 같은 화면을 보나** | [왜 SSE인가](실시간-통신-SSE-도입-이유) · [서버가 여러 대일 때](실시간-통신-멀티-인스턴스-전파) |
+| Soft Close | 마감 직전 입찰을 어떻게 다루나. 무한히 늘어나지 않나 | [Soft Close 자동 연장](실시간-경매-Soft-Close-자동-연장) |
+| **마감** | **서버가 죽어도 물품이 제 시각에 닫히나** | [마감 예약과 스케줄링](실시간-경매-마감-예약과-스케줄링) · [서버가 죽었다 살아나면](실시간-경매-서버-재시작-복구) |
+| 낙찰과 차순위 | 거래가 깨지면 다음은 누구인가 | [낙찰과 차순위 이전](실시간-경매-낙찰과-차순위-이전) |
+| 종료와 기록 | 판매자가 안 닫으면 어떻게 되나 | [경매방 자동 종료](실시간-경매-경매방-자동-종료) |
 
 ---
 
-## 🔗 바로가기
+## 이 프로젝트가 끝까지 붙잡고 있던 질문
 
-[GitHub 저장소](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix) ·
-[서비스](https://www.upbid.store) ·
-[Swagger UI](https://api.upbid.store/swagger-ui/index.html) ·
-[Figma](https://www.figma.com/design/DVDS1Ie2YqLU25HW7HPXZB/Hot6ix) ·
-[ERD](https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY)
+| 질문 | 어디에 답이 있나 |
+| --- | --- |
+| 처음 정한 것과 최종이 왜 이렇게 다른가 | [기술 선택의 변화](회고-기술-선택의-변화) |
+| Redis가 왜 캐시가 아니라 원장이 됐나 | [캐시가 아니라 원장이 된 과정](Redis-도입-배경) |
+| 얼마나 버티나. 어디서 먼저 막히나 | [무엇을 어떻게 쟀나](Performance-부하-테스트-전략) |
+| 무엇이 고장 났고 왜 그랬나 | [고장 기록 14건](TS-운영-서버-OOM) |
+| 이 팀은 어떻게 일했나 | [협업 규칙](Dev-팀-협업-규칙) · [회의록](회의록-목록) |
 
 ---
 
-## 👥 Team Members
+## 팀
 
-| [기승민](https://github.com/KiSeungMin) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) | [정우재](https://github.com/Woojae-Jeong) | [김원기](https://github.com/cylin0201) |
+| <img width="96" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" /> | <img width="96" src="https://github.com/user-attachments/assets/c00b45ee-9954-4f84-8120-c44b0544dbbd" /> | <img width="96" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> | <img width="96" src="https://github.com/Woojae-Jeong.png" /> | <img width="96" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" /> |
 | :---: | :---: | :---: | :---: | :---: |
-| <img width="110" alt="photo" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" />| <img width="110" alt="3x4 event1" src="https://github.com/user-attachments/assets/c00b45ee-9954-4f84-8120-c44b0544dbbd" /> | <img width="110" alt="IMG_8795_6" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> | <img src="https://github.com/Woojae-Jeong.png" width="110"> | <img width="110" alt="KakaoTalk_Photo_2026-08-17-12-09-19" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" width="110" />|
-| **경매 운영** | **실시간 · Redis** | **입찰** | **실시간 · Redis** | **이벤트 · 낙찰** |
-
-
-
-
-</div>
+| [기승민](https://github.com/KiSeungMin) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) | [정우재](https://github.com/Woojae-Jeong) | [김원기](https://github.com/cylin0201) |
+| 팀장<br/>경매방과 물품 생명주기 | 회원과 인증<br/>SSE 실시간 통신 | 입찰과 리더보드<br/>입찰 동시성 | 회원과 세션<br/>SSE 실시간 통신 | 도메인 이벤트와 낙찰<br/>AWS 인프라 |
 
 ---
 
-## ✍️ 이 위키를 채우는 방법
+## 이 위키를 채우는 방법
 
-**기획과 코드에서 확인되는 것은 미리 채워 두었습니다.** 남은 것은 **왜 그렇게 골랐는지와 측정값**이고, 그건 담당자만 쓸 수 있습니다.
+**기획과 코드에서 확인되는 것은 미리 채워 두었습니다.** 남은 것은 왜 그렇게 골랐는지와 측정값이고, 그건 담당자만 쓸 수 있습니다.
 
 | 상태 | 페이지 | 무엇 |
 | --- | --- | --- |
-| ✅ 채워짐 | 44개 | 기획(1장), 구조(2장), 코드에서 확인되는 설정과 규칙, 회의록, 팀 규칙 |
-| ⬜ 비어 있음 | 63개 | 기술 선택의 근거(3~5장, 7장), 측정 결과(6장), 트러블슈팅(11장) |
+| 채워짐 | 44개 | 기획, 구조, 코드에서 확인되는 설정과 규칙, 회의록, 팀 규칙 |
+| 비어 있음 | 63개 | 기술 선택의 근거, 측정 결과, 고장 기록 |
 
-**빈 페이지에는 `**상태**: 작성 전`이 적혀 있습니다.** 그 표시가 없으면 이미 내용이 있는 페이지입니다.
+**빈 페이지에는 `상태: 작성 전`이 적혀 있습니다.** 그 표시가 없으면 이미 내용이 있는 페이지입니다. 채워진 페이지에도 `TODO(담당자)` 블록이 곳곳에 있으니, 아는 사람이 채워 주세요.
 
-채워진 페이지에도 `> **TODO(담당자)**:` 블록이 곳곳에 있습니다. 코드만 봐서는 알 수 없어 비워 둔 자리이니, 아는 사람이 채워 주세요.
-
-- 페이지 맨 위의 `**담당**` 칸에 이름을 적고 시작합니다. 다 쓰면 `**상태**`를 지웁니다.
-- **미리 채워 둔 내용도 틀렸으면 고칩니다.** 코드에서 읽은 것이라 의도까지 맞다는 보장은 없습니다.
-- **소제목은 바꿔도 됩니다.** 페이지마다 성격이 달라서 틀이 안 맞으면 틀을 고칩니다.
-- **확정되지 않은 것을 확정처럼 적지 않습니다.** 아직 논의 중이면 그렇다고 적습니다.
-- 측정값을 적을 때는 **측정 조건을 같이 적습니다.** 조건 없는 숫자는 나중에 못 씁니다.
-- 코드를 인용할 때는 파일 경로를 함께 적습니다 (`backend/src/main/java/...`).
-- 회의록에서 근거를 가져왔으면 해당 날짜 페이지로 링크를 겁니다.
+- 페이지 맨 위 `담당` 칸에 이름을 적고 시작합니다. 다 쓰면 `상태`를 지웁니다
+- **소제목은 바꿔도 됩니다.** 페이지마다 성격이 달라서 틀이 안 맞으면 틀을 고칩니다
+- **미리 채워 둔 내용도 틀렸으면 고칩니다.** 코드에서 읽은 것이라 의도까지 맞다는 보장은 없습니다
+- **확정되지 않은 것을 확정처럼 적지 않습니다.** 아직 논의 중이면 그렇다고 적습니다
+- 측정값을 적을 때는 **측정 조건을 같이 적습니다.** 조건 없는 숫자는 나중에 못 씁니다
+- 코드를 인용할 때는 파일 경로를 함께 적습니다
 
 ### 페이지 틀 네 종류
 
 | 틀 | 쓰는 곳 | 소제목 |
 | --- | --- | --- |
-| 의사결정형 | 3~5번, 7번의 선택 문서 | 배경 → 검토한 방안 → 결정 → 구현 → 결과와 남은 과제 |
-| 설명형 | 1~2번, 8~10번, 12번 | 개요 → 구성 → 동작 → 주의할 점 |
-| 측정형 | 6번 Performance | 무엇을 왜 쟀는가 → 측정 조건 → 결과 → 해석 → 결론 |
-| 트러블슈팅형 | 11번 | 증상 → 원인 → 조치 → 재발 방지 |
+| 의사결정형 | 무엇을 왜 골랐나 | 배경 → 검토한 방안 → 결정 → 구현 → 결과와 남은 과제 |
+| 설명형 | 지금 어떻게 되어 있나 | 개요 → 구성 → 동작 → 주의할 점 |
+| 측정형 | 재보기 | 무엇을 왜 쟀는가 → 측정 조건 → 결과 → 해석 → 결론 |
+| 고장 기록 | 고장 기록 | 증상 → 원인 → 조치 → 재발 방지 |
 
-## 📦 이전 문서
+## 이전 문서
 
-새 구조가 생기기 전에 쓰던 페이지입니다. 내용을 새 페이지로 옮긴 뒤에 지웁니다.
+새 구조가 생기기 전에 쓰던 페이지입니다. 내용을 옮긴 뒤에 지웁니다.
 
 [ADR](ADR) · [DB 설계](DB-설계) · [API 명세](API-명세) · [컨벤션](컨벤션) · [그라운드룰](그라운드룰) · [배포 파이프라인](배포-파이프라인)

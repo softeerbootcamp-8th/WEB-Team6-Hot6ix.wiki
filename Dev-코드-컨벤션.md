@@ -1,4 +1,4 @@
-# 12.4 코드 컨벤션
+# 코드 컨벤션
 
 > 원본은 [스크럼 07.20](스크럼-2026-07-20)에서 합의한 12개 항목이고, 아래는 **지금 코드 기준**으로 갱신한 것입니다.
 
@@ -7,7 +7,7 @@
 ### 구조
 
 - Java 21, Spring Boot 4.x, JUnit 5
-- 도메인형 패키지 + `Controller → Service → Repository` ([2.2](Architecture-Backend))
+- 도메인형 패키지 + `Controller → Service → Repository` ([Backend Architecture](Architecture-Backend))
 - 트랜잭션은 **Service 계층에서만** 관리합니다
 - 의존성 주입은 **생성자 주입만** 씁니다 (필드 주입 금지)
 
@@ -71,7 +71,7 @@
 
 ## 프론트엔드
 
-[2.3 Frontend Architecture](Architecture-Frontend)에 정리돼 있습니다. 핵심만 옮깁니다.
+[Frontend Architecture](Architecture-Frontend)에 정리돼 있습니다. 핵심만 옮깁니다.
 
 - **직접 axios나 fetch를 호출하지 않습니다.** Orval 생성 훅을 씁니다
 - 색상은 **디자인 토큰만** 씁니다. 헥스나 기본 팔레트 금지

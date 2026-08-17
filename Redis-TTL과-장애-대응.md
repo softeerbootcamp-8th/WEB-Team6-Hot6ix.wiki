@@ -1,4 +1,4 @@
-# 5.9 TTL 정책과 장애 대응
+# TTL 정책과 장애 대응
 
 > 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
 > 코드가 바뀌면 이 페이지도 같이 고칩니다.
@@ -6,7 +6,7 @@
 
 ## maxmemory policy — `noeviction`
 
-**Redis가 가득 차면 키를 지우지 않고 에러를 뱉게** 했습니다. ([08.13](스크럼-2026-08-13))
+**Redis가 가득 차면 키를 지우지 않고 에러를 뱉게** 했습니다. ([데일리 스크럼 — 2026.08.13](스크럼-2026-08-13))
 
 이유는 Redis가 캐시가 아니라 **실시간 상태 원장**이기 때문입니다. 캐시라면 오래된 키를 버려도 DB에서 다시 읽으면 그만이지만, 진행 중인 물품의 현재가가 조용히 사라지면 입찰 판정이 틀어집니다. **조용히 틀리는 것보다 시끄럽게 실패하는 편이 낫다**고 본 것입니다.
 
@@ -15,7 +15,7 @@
 | 설정 | 값 | 왜 |
 | --- | --- | --- |
 | `spring.data.redis.timeout` | `5000ms` | 기본값(60s)이면 연결 하나가 응답 없이 멈춰도 커맨드마다 60초씩 물고 있습니다 (이슈 #299) |
-| `upbid.rate-limit.redis.command-timeout` | `200ms` | Rate Limiter는 훨씬 짧게 잡아 fail-open합니다 ([3.6](실시간-경매-입찰-Rate-Limiting)) |
+| `upbid.rate-limit.redis.command-timeout` | `200ms` | Rate Limiter는 훨씬 짧게 잡아 fail-open합니다 ([입찰 Rate Limiting](실시간-경매-입찰-Rate-Limiting)) |
 
 ## TLS
 
@@ -62,7 +62,7 @@ spring:
 | 낙찰 권한 복구 (5분) | `DealAwardRecoveryRunner` |
 | 입찰 Stream 격리 | `quarantine-bid-stream.lua`, `BidStreamQuarantineStore` |
 
-자세한 내용은 [3.13 서버 재시작 복구](실시간-경매-서버-재시작-복구)에 있습니다.
+자세한 내용은 [서버 재시작 복구](실시간-경매-서버-재시작-복구)에 있습니다.
 
 ## 남은 것
 

@@ -1,4 +1,4 @@
-# 10.1 Prometheus 지표
+# Prometheus 지표
 
 > 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
 > 코드가 바뀌면 이 페이지도 같이 고칩니다.
@@ -82,7 +82,7 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 | --- | --- |
 | `ProcessSwapMetrics` (`global/metrics/`) | 프로세스 스왑 사용량 |
 
-> 스왑 지표를 직접 만든 이유는 **Full GC 20.8초의 원인이 힙 일부가 스왑에 걸쳐 있던 것**이었기 때문입니다 ([11.2](TS-Full-GC-멈춤)).
+> 스왑 지표를 직접 만든 이유는 **Full GC 20.8초의 원인이 힙 일부가 스왑에 걸쳐 있던 것**이었기 때문입니다 ([Full GC가 앱을 20.8초 멈춘 문제](TS-Full-GC-멈춤)).
 
 ## 기본 제공 지표 중 자주 보는 것
 
@@ -109,7 +109,7 @@ management:
         http.server.requests: 0.5, 0.95, 0.99
 ```
 
-> **p95를 그래프 점들의 평균으로 내면 안 됩니다.** 구간 전체에 `histogram_quantile`을 한 번 계산해야 합니다. 자세한 규칙은 [6.2 측정 지표와 수집 방법](Performance-측정-지표)에 있습니다.
+> **p95를 그래프 점들의 평균으로 내면 안 됩니다.** 구간 전체에 `histogram_quantile`을 한 번 계산해야 합니다. 자세한 규칙은 [측정 지표와 수집 방법](Performance-측정-지표)에 있습니다.
 
 ## 남은 것
 

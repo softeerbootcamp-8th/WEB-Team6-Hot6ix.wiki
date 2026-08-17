@@ -1,4 +1,4 @@
-# 10.3 로그 수집 — Loki
+# 로그 수집 — Loki
 
 > 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
 > 코드가 바뀌면 이 페이지도 같이 고칩니다.
@@ -49,7 +49,7 @@ logging:
     correlation: "%correlationId{traceId(8)}"
 ```
 
-자세한 내용은 [10.5 요청 추적 — traceId](Monitoring-요청-추적-traceId)에 있습니다.
+자세한 내용은 [요청 추적 — traceId](Monitoring-요청-추적-traceId)에 있습니다.
 
 ## 관련 필터
 

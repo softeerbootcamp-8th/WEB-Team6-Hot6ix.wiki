@@ -1,10 +1,10 @@
-# 2.3 Frontend Architecture
+# Frontend Architecture
 
 > 상세 규칙은 저장소의 `frontend/docs/`에 있습니다. 여기에는 구조와 원칙만 적습니다.
 
 ## 구조 선택 — Route 기반
 
-Feature 기반과 Route 기반 중 **Route Based**를 골랐습니다. URL 구조가 곧 파일 구조라 원하는 정보를 쉽고 빠르게 찾을 수 있기 때문입니다. ([07.22](스크럼-2026-07-22))
+Feature 기반과 Route 기반 중 **Route Based**를 골랐습니다. URL 구조가 곧 파일 구조라 원하는 정보를 쉽고 빠르게 찾을 수 있기 때문입니다. ([데일리 스크럼 — 2026.07.22](스크럼-2026-07-22))
 
 ```
 frontend/src/
@@ -35,7 +35,7 @@ frontend/src/
 - Tailwind v4는 CSS-first입니다. 설정은 `src/styles/globals.css`의 `@theme`에서 관리하고 별도 `tailwind.config.js`가 없습니다
 - **색상은 디자인 토큰만** 씁니다 (`bg-brand-500`, `text-neutral-tertiary`). 헥스(`#3182f6`)나 기본 팔레트(`text-gray-500`)는 금지입니다
 - 글자는 크기와 굵기를 항상 함께 적습니다 (`text-[14px] font-bold`)
-- 다크모드는 제외했습니다 ([07.23](스크럼-2026-07-23))
+- 다크모드는 제외했습니다 ([데일리 스크럼 — 2026.07.23](스크럼-2026-07-23))
 
 ## 네이밍
 
@@ -51,7 +51,7 @@ Import는 항상 `@/` 별칭을 쓰고 상대경로를 지양합니다. 타입 �
 
 ## 배포
 
-S3에 정적 파일을 올리고 CloudFront로 서빙합니다. 라우트별 코드 스플리팅(`autoCodeSplitting`)이 켜져 있어서, 배포 시 **예전 청크를 지우지 않습니다.** 열려 있는 탭이 예전 `index.html`을 들고 있는데 청크를 지우면 화면 이동 시 404가 나기 때문입니다. 자세한 내용은 [9.6 CI/CD](Infra-CI-CD)에 있습니다.
+S3에 정적 파일을 올리고 CloudFront로 서빙합니다. 라우트별 코드 스플리팅(`autoCodeSplitting`)이 켜져 있어서, 배포 시 **예전 청크를 지우지 않습니다.** 열려 있는 탭이 예전 `index.html`을 들고 있는데 청크를 지우면 화면 이동 시 404가 나기 때문입니다. 자세한 내용은 [CI/CD](Infra-CI-CD)에 있습니다.
 
 ## 참고 문서
 
