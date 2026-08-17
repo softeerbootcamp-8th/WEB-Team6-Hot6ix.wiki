@@ -86,8 +86,11 @@
 
 | [기승민](https://github.com/KiSeungMin) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) | [정우재](https://github.com/Woojae-Jeong) | [김원기](https://github.com/cylin0201) |
 | :---: | :---: | :---: | :---: | :---: |
-| <img src="https://github.com/KiSeungMin.png" width="110"> | <img src="https://github.com/choiseoji.png" width="110"> | <img src="https://github.com/choicold.png" width="110"> | <img src="https://github.com/Woojae-Jeong.png" width="110"> | <img src="https://github.com/cylin0201.png" width="110"> |
+| <img width="110" alt="photo" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" />| <img src="https://github.com/choiseoji.png" width="110"> | <img src="https://github.com/choicold.png" width="110"> | <img src="https://github.com/Woojae-Jeong.png" width="110"> | <img src="https://github.com/cylin0201.png" width="110"> |
 | **경매 운영** | **실시간 · Redis** | **입찰** | **실시간 · Redis** | **이벤트 · 낙찰** |
+
+
+
 
 </div>
 
