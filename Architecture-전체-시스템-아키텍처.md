@@ -1,6 +1,6 @@
 # 전체 시스템 아키텍처
 
-<img width="960" height="540" alt="image" src="https://github.com/user-attachments/assets/ecd26e87-95b1-44e2-ad59-6adff6f3e223" />
+<img width="960" alt="image" src="https://github.com/user-attachments/assets/ecd26e87-95b1-44e2-ad59-6adff6f3e223" />
 
 ## 구성 요소
 
