@@ -32,7 +32,6 @@ VPC `10.0.0.0/16`(`vpc-02a9e225dae385d5a`, ap-northeast-2) 안에 서브넷 3개
 | IPv4 | 모든 트래픽 | 전체 | `10.0.0.0/16` | `nat` — VPC 내부에서 오는 트래픽(NAT 반환 경로) 전체 허용 |
 | IPv4 | HTTP | 80 | `0.0.0.0/0` | `nginx` |
 | IPv4 | HTTPS | 443 | `0.0.0.0/0` | `nginx_ssl` |
-| IPv4 | SSH | 22 | `0.0.0.0/0` | `woojae` |
 | IPv4 | SSH | 22 | `115.90.185.254/32` | `bastion` |
 
 
