@@ -90,7 +90,7 @@
  <img src="https://github.com/choiseoji.png" width="110"> |
  <img width="110" alt="IMG_8795_6" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> |
  <img src="https://github.com/Woojae-Jeong.png" width="110"> |
- <img width="110" alt="KakaoTalk_Photo_2026-08-17-12-09-19" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" /> |
+ <img width="110" alt="KakaoTalk_Photo_2026-08-17-12-09-19" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" /> width="110"|
 | **경매 운영** | **실시간 · Redis** | **입찰** | **실시간 · Redis** | **이벤트 · 낙찰** |
 
 
