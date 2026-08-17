@@ -1,7 +1,6 @@
 # 전체 시스템 아키텍처
 
-![아키텍처](
-<img width="5136" height="1920" alt="upbid-architecture" src="https://github.com/user-attachments/assets/7cb37f4f-d37a-477f-afe9-340a02ce6ebf" />)
+<img width="960" height="540" alt="image" src="https://github.com/user-attachments/assets/ecd26e87-95b1-44e2-ad59-6adff6f3e223" />
 
 
 > 위 다이어그램은 단일 인스턴스 기준입니다. Redis 전환 이후 구성이 달라진 부분은 아래 표와 [장](Redis-도입-배경)을 함께 보세요.
