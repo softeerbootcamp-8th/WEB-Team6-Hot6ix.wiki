@@ -37,7 +37,7 @@
 
 ## 구현
 
-**초기 구현(DB 비관적 락)** — `BidService`
+**초기 구현은 DB 비관적 락이었습니다** (`BidService`).
 
 ```java
 LocalDateTime arrivedAt = LocalDateTime.now(clock);   // 접수 도장
@@ -49,7 +49,7 @@ validateBiddable(auctionItem, bidder, sellerUserId, arrivedAt);
 publishIfExtended(auctionItem, now);
 ```
 
-**현재 구현(Redis Lua)** — `backend/src/main/resources/lua/bid.lua`. 판정이 Redis로 옮겨간 뒤에도 **두 시각 구조는 그대로**입니다. 앱이 넘긴 `arrivedAt`이 마감 여부를 정하고, Lua 안에서 `redis.call('TIME')`으로 뜬 `acceptedAt`이 연장 여부를 정합니다.
+**현재 구현은 Redis Lua입니다** (`backend/src/main/resources/lua/bid.lua`). 판정이 Redis로 옮겨간 뒤에도 **두 시각 구조는 그대로**입니다. 앱이 넘긴 `arrivedAt`이 마감 여부를 정하고, Lua 안에서 `redis.call('TIME')`으로 뜬 `acceptedAt`이 연장 여부를 정합니다.
 
 ```lua
 if arrivedAt >= endAt then

@@ -15,7 +15,7 @@ Redis가 비어 있는 상황이 세 가지입니다. **앱이 새로 뜰 때**,
 | 무엇 | 담당 | 기동 시 | 주기적으로 |
 | --- | --- | --- | --- |
 | 입찰 판정 상태(물품 Hash, 참여자 Set) | `AuctionRedisSeedRecoveryRunner` | `ApplicationReadyEvent`에 1회 | `@Scheduled` + ShedLock |
-| 마감·알림 예약(ZSET) | `AuctionRecoveryRunner` | `ApplicationReadyEvent`에 1회 | 10초 주기 + ShedLock |
+| 마감과 알림 예약(ZSET) | `AuctionRecoveryRunner` | `ApplicationReadyEvent`에 1회 | 10초 주기 + ShedLock |
 
 ## 구성
 

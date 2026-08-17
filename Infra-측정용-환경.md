@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 로컬 스택 | `backend/perf/docker-compose.perf.yml` | nginx, app, mysql, redis, prometheus, grafana, sse-client |
 | 배포 측정 스택 | `backend/perf/docker-compose.perf-prod.yml` | 측정 EC2에서 k6와 Prometheus만 띄웁니다 |
-| 시나리오 | `backend/perf/k6/` | 0(부하 발생기 한계) ~ 11(결과 조회). 입찰·분산·SSE·마감·입장 폭주 등 |
+| 시나리오 | `backend/perf/k6/` | 0(부하 발생기 한계) ~ 11(결과 조회). 입찰과 분산, SSE, 마감, 입장 폭주 등 |
 | 실행 | `backend/perf/run.sh`, `seed.sh` | 결과는 실행별로 `results/index.csv`에 한 줄씩 쌓입니다 |
 | 콘솔 | `backend/perf/console-server.py` | 브라우저 버튼으로 측정을 돌리는 작은 서버 |
 | 배스천 겸 프록시 | `10.0.0.24` (EIP `3.36.33.153`) · **`t4g.nano`** | nginx 1.24.0 + TLS 종료. `api.upbid.store`는 ALB가 아니라 이 EIP의 A 레코드입니다 |
@@ -45,7 +45,7 @@
 
 | Prometheus에서 오는 것 (actuator 필요) | MySQL에서 오는 것 (**3306 필요**) |
 | --- | --- |
-| 락 대기·락 유지, 커밋, 락 앞 구간 | 입찰당 SELECT (`Com_select`) |
+| 락 대기와 락 유지, 커밋, 락 앞 구간 | 입찰당 SELECT (`Com_select`) |
 | 마감 계측 8개, 모든 `upbid.*` 앱 지표 | 갭 락 표본, MySQL 카운터 |
 
 **락 지표가 MySQL이 아니라 앱 지표**라는 점만 알아 두면 됩니다. 그래서 actuator 노출과 3306이 서로 대체되지 않고, 둘 중 하나만 하면 각각 다른 칸이 빕니다.

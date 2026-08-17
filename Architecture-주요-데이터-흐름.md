@@ -6,7 +6,7 @@
 
 ## 개요
 
-입찰은 원래 물품 행에 비관적 락을 잡고 한 트랜잭션 안에서 판정과 저장을 같이 했는데, 물품 하나에 몰릴 때 그 락이 천장이었습니다([물품 행 락 병목](Performance-물품-행-락-병목)). 지금은 **판정을 Redis Lua로 옮기고 저장을 Stream Consumer로 미룹니다.**
+입찰은 원래 물품 행에 비관적 락을 잡고 한 트랜잭션 안에서 판정과 저장을 같이 했는데, 물품 하나에 몰릴 때 그 락이 한계였습니다([물품 행 락 병목](Performance-물품-행-락-병목)). 지금은 **판정을 Redis Lua로 옮기고 저장을 Stream Consumer로 미룹니다.**
 
 가장 중요한 규칙은 **"실시간 성공 상태를 서버 커밋 전에 확정하지 않는다"**입니다. 입찰 API는 Redis 판정 결과로 즉시 응답하지만, **다른 사람 화면에 나가는 SSE 이벤트는 MySQL 저장이 끝난 뒤에 발행**됩니다.
 
@@ -14,7 +14,7 @@
 
 | 항목 | 값 / 위치 | 설명 |
 | --- | --- | --- |
-| 입찰 판정 | `resources/lua/bid.lua` | 상태·판매자·참여 여부·마감·금액 검증과 Soft Close 연장, Stream 기록을 한 번에 |
+| 입찰 판정 | `resources/lua/bid.lua` | 상태와 판매자, 참여 여부, 마감, 금액 검증과 Soft Close 연장, Stream 기록을 한 번에 |
 | 요청 진입 | `bid/service/BidService.place` | Lua를 부르고 결과를 그대로 응답으로 바꿉니다 |
 | 영속화 | `bid/stream/BidStreamConsumer` → `BidStreamPersistenceService` | Stream을 읽어 MySQL에 쓰고 **도메인 이벤트를 발행합니다** |
 | 마감 판정 | `resources/lua/close-auction.lua` | 마감 시각을 다시 보고 `ITEM_CLOSING`을 **같은 Stream**에 넣습니다 |
@@ -28,11 +28,11 @@
 ```
 ① 브라우저 ─POST /bids (Idempotency-Key)─► 앱
 ② 앱 ─► Redis: bid.lua
-        · 상태·판매자·참여·마감·금액 검증        (arrivedAt 기준)
+        · 상태와 판매자, 참여, 마감, 금액 검증        (arrivedAt 기준)
         · Soft Close 연장 판정                  (Redis TIME 기준)
-        · HSET 현재가·리더·마감시각
+        · HSET 현재가와 리더, 마감 시각
         · XADD BID_ACCEPTED                     ← 여기까지 원자적
-③ 앱 ─► 브라우저: 201 (내 입찰이 접수됐다)
+③ 앱 ─► 브라우저: 201 (내 입찰이 성공했다)
 ④ BidStreamConsumer ─► MySQL INSERT ─► XACK
 ⑤ BidStreamPersistenceService ─► BidPlaced / SoftCloseExtended 발행
 ⑥ 도메인 이벤트 ─► Redis Pub/Sub ─► 각 인스턴스 SSE ─► 방에 있는 모든 브라우저
