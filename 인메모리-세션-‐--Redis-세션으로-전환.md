@@ -1,7 +1,5 @@
 # 인메모리 세션에서 Redis 세션으로 전환
 
-> 관련 PR: [#321 세션 로그인 구현 (with redis)](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/321)
-
 ## 1. 배경
 
 초기 로그인은 별도의 공용 세션 저장소 없이 애플리케이션 서버의 기본 `HttpSession`을 사용했다. 세션 데이터는 서버의 로컬 메모리에 저장되고, 클라이언트는 세션 ID가 담긴 쿠키를 요청마다 전달하는 구조였다.
