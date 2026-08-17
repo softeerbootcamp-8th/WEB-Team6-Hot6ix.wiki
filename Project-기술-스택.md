@@ -61,7 +61,7 @@
 
 | 항목 | 이유 |
 | --- | --- |
-| WebSocket | 단방향으로 충분했습니다. 입찰은 REST로 보내고 결과만 전파합니다 ([SSE 도입 이유](실시간-통신-SSE-도입-이유)) |
+| WebSocket | 단방향으로 충분했습니다. 입찰은 REST로 보내고 결과만 전파합니다 ([SSE 도입 이유](SSE--vs-WebSocket)) |
 | JWT | 세션으로 갔습니다 ([세션 vs JWT](Auth-세션-vs-JWT)) |
 | Transactional Outbox | 검토했으나 도입하지 않았습니다. Redis Stream의 최소 한 번 전달과 `requestId` 멱등 저장으로 대신하고 있습니다 |
 | ECS / EKS / 쿠버네티스 | 과정 제약으로 쓸 수 없습니다. 오토스케일링을 가정하고 설계했습니다 |
