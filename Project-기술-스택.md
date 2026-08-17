@@ -11,7 +11,7 @@
 | Spring Data JPA | — | JDBC Template은 대규모 배치에 SQL을 직접 쓰기 위한 것이고, 우리는 영속성 컨텍스트를 활용해 빠르게 개발하는 편이 낫다고 봤습니다. JPA도 낙관적·비관적 락을 지원해 동시성 제어가 충분합니다 ([데일리 스크럼 — 2026.07.27](스크럼-2026-07-27)) |
 | QueryDSL (openfeign fork) | 7.x | 타입 안전한 동적 쿼리. 빌드 설정 변경이라 브랜치가 벌어지기 전에 먼저 넣었습니다 |
 | Flyway (+ flyway-mysql) | — | `ddl-auto: create`로 재배포마다 데이터가 사라지던 문제를 걷어냈습니다 ([Flyway 마이그레이션](Database-Flyway-마이그레이션)) |
-| Spring Session Data Redis | — | 인메모리 `HttpSession`으로는 서버가 2대가 되면 로그인이 요청마다 풀립니다 ([Redis Session 전환](Auth-Redis-Session-전환)) |
+| Spring Session Data Redis | — | 인메모리 `HttpSession`으로는 서버가 2대가 되면 로그인이 요청마다 풀립니다 ([Redis Session 전환](인메모리-세션-‐--Redis-세션으로-전환)) |
 | ShedLock | — | 스케줄러가 여러 인스턴스에서 중복 실행되는 것을 막습니다 ([분산 락 — ShedLock](Redis-분산-락-ShedLock)) |
 | springdoc-openapi | 3.0.2 | `{도메인}Api` 인터페이스에 어노테이션을 몰아 Swagger UI를 실제 API 문서로 씁니다 |
 | Actuator + Micrometer Prometheus | — | 부하 측정에서 서버 내부 지표를 봐야 했습니다 ([Prometheus 지표](Monitoring-Prometheus-지표)) |

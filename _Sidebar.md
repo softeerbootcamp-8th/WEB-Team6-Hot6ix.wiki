@@ -62,7 +62,7 @@
 - [세션 vs JWT](Auth-세션-vs-JWT)
 - [카카오 OAuth](Auth-카카오-OAuth)
 - [전화번호 인증](Auth-전화번호-인증)
-- [Redis Session 전환](Auth-Redis-Session-전환)
+- [Redis Session 전환](인메모리-세션-‐--Redis-세션으로-전환)
 - [권한과 게스트 접근](Auth-권한과-게스트-접근)
 - [탈퇴와 개인정보](Auth-탈퇴와-개인정보)
 
