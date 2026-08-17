@@ -6,14 +6,18 @@
 
 | 계층 | 무엇 | 어디에 |
 | --- | --- | --- |
-| 프론트 | React SPA | S3 + CloudFront |
-| 진입 | Nginx | Public EC2 |
-| 애플리케이션 | Spring Boot | Private EC2 (Docker) |
-| 영속 | MySQL 8.4 | RDS |
-| 실시간 상태 | Redis | 자체 호스팅 EC2 (자체 서명 인증서 + TLS) |
-| 파일 | 이미지 | S3 (presigned URL 업로드) |
-| 관측 | Prometheus, Grafana, Loki | 측정용 EC2 |
+| 프론트 | React SPA | S3 `upbid-frontend`(비공개) + CloudFront(OAC) |
+| 진입 | Nginx | Public EC2 (배스천 — NAT·SSH 프록시도 겸함) |
+| 애플리케이션 | Spring Boot (`docker compose` 서비스명 `app`, 이미지 `upbid-app`) | Private EC2 (Docker) |
+| 영속 | MySQL 8.4 | RDS (Flyway `V1~V4`) |
+| 실시간 상태 | Redis 8.10 | 자체 호스팅 EC2 (자체 서명 인증서 + TLS, AOF) |
+| 파일 | 상품 이미지 | S3 `upbid-bucket` (presigned URL 업로드, CloudFront 없이 직접 서빙) |
+| 관측 | Prometheus, Grafana, Loki | 측정용 EC2 (프라이빗 서브넷, 배스천을 NAT로 사용) |
 | 외부 | 카카오 OAuth, NCP SENS(SMS), Slack Webhook | — |
+
+**도메인은 진입점이 둘로 나뉩니다.** `api.upbid.store`는 백엔드로, 배스천의 Nginx가 Let's Encrypt 인증서로 TLS를 종단하고 앱 EC2(`10.0.1.88:8080`)로 프록시합니다. `www.upbid.store`/`upbid.store`는 프론트로, TLS 종단과 정적 파일 서빙을 CloudFront가 맡고 배스천 Nginx는 리다이렉트만 처리합니다.
+
+**Redis의 AOF·`appendfsync` 설정은 EC2 프로세스 설정이라 배포 파이프라인이 관리하지 않습니다.** Spring profile을 바꿔도 반영되지 않으므로, 배포 체크리스트에서 `redis-cli`와 마운트 상태로 직접 확인합니다.
 
 ## 요청 하나가 지나가는 길
 
