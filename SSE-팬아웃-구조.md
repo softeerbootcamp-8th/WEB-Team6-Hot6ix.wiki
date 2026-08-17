@@ -177,7 +177,7 @@ Virtual Thread는 blocking I/O에서 carrier thread를 반환하므로 플랫폼
 | Virtual Thread | blocking I/O에 적합, Emitter 수 증가에 유연함 | pinning 발생 시 carrier thread 고갈 가능 | ✓ |
 | Virtual Thread + Semaphore | carrier thread 고갈 방지 | 추가 복잡도, N값 결정 필요 | 후보 |
 
-**고정 스레드풀을 채택하지 않은 이유**: 스레드 수보다 많은 Emitter에 이벤트가 몰리면 executor queue 대기가 발생하여 slow subscriber 문제와 본질적으로 같은 상황이 재현됩니다. 실제 부하 테스트에서 pool=4 고정 스레드풀은 VUS=100에서 delivery 53.9%로 이벤트 절반이 유실됐습니다. → [4.6 Fixed Pool 비교](4.6-sse-load-test.md)
+**고정 스레드풀을 채택하지 않은 이유**: 스레드 수보다 많은 Emitter에 이벤트가 몰리면 executor queue 대기가 발생하여 slow subscriber 문제와 본질적으로 같은 상황이 재현됩니다. 실제 부하 테스트에서 pool=4 고정 스레드풀은 VUS=100에서 delivery 53.9%로 이벤트 절반이 유실됐습니다. → [4.6 Fixed Pool 비교](Performance-SSE-팬아웃)
 
 **Semaphore는 현재 미적용 상태**입니다. `SseEmitter.send()` 내부의 `synchronized`에서 pinning이 얼마나 발생하는지 부하 테스트에서 확인했을 때 VUS=400까지 carrier thread 고갈이 관찰되지 않았습니다. 필요하다면 `Semaphore(N)`을 추가하여 blocking 구간의 동시 실행 수를 제한하는 방안을 검토합니다.
 
@@ -259,13 +259,13 @@ publisher.offer(QueuedSseDispatchTask.now(task), (subscriber, dropped) -> {
 });
 ```
 
-큐 용량 기본값은 128입니다. 적정 용량 실측 결과는 [4.6](4.6-sse-load-test.md)을 참고합니다.
+큐 용량 기본값은 128입니다. 적정 용량 실측 결과는 [4.6](Performance-SSE-팬아웃)을 참고합니다.
 
 ---
 
 ## 결과
 
-실측 검증은 **[4.6 SSE 부하 테스트](4.6-sse-load-test.md)**에서 다룹니다.
+실측 검증은 **[4.6 SSE 부하 테스트](Performance-SSE-팬아웃)**에서 다룹니다.
 
 요약하면, VUS=50~400 전 구간에서 broadcast가 1ms로 고정됐고(Sync 대비 VUS=400에서 22배 차이), delivery 100%, Full GC 0회를 달성했습니다. VT의 실질적 한계는 CPU가 아닌 인스턴스 메모리였습니다.
 
