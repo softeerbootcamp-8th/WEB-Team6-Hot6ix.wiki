@@ -2,11 +2,6 @@
 
 <img width="960" height="540" alt="image" src="https://github.com/user-attachments/assets/ecd26e87-95b1-44e2-ad59-6adff6f3e223" />
 
-
-> 위 다이어그램은 단일 인스턴스 기준입니다. Redis 전환 이후 구성이 달라진 부분은 아래 표와 [장](Redis-도입-배경)을 함께 보세요.
->
-> **TODO(인프라 담당)**: 다중 인스턴스와 Redis를 반영한 다이어그램으로 갱신해 주세요.
-
 ## 구성 요소
 
 | 계층 | 무엇 | 어디에 |
