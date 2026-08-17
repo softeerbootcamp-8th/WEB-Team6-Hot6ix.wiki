@@ -1,6 +1,7 @@
 # 전체 시스템 아키텍처
 
-![아키텍처](https://github.com/user-attachments/assets/db9c92d0-460d-421d-9b8c-4ab16ec2f4ea)
+![아키텍처](https://github.com/user-attachments/assets/051e66fe-864a-445c-b903-aa73462b4149)
+
 
 > 위 다이어그램은 단일 인스턴스 기준입니다. Redis 전환 이후 구성이 달라진 부분은 아래 표와 [장](Redis-도입-배경)을 함께 보세요.
 >
