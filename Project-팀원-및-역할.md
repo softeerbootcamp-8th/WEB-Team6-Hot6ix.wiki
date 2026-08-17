@@ -5,10 +5,10 @@
 | 이름 | GitHub | 담당 |
 | --- | --- | --- |
 | 기승민 | [@KiSeungMin](https://github.com/KiSeungMin) | 판매자 프로필·상품·경매방, 물품 생명주기(시작·Soft Close·마감·복구) |
-| 최한기 | [@choicold](https://github.com/choicold) | 입찰, 현재가와 리더보드, 입찰 동시성 |
+| 김원기 | [@cylin0201](https://github.com/cylin0201) | 도메인 이벤트, 기록, 낙찰 후보와 거래, 인프라 |
 | 정우재 | [@Woojae-Jeong](https://github.com/Woojae-Jeong) | 회원·세션, 실시간 통신(SSE), Redis |
 | 최서지 | [@choiseoji](https://github.com/choiseoji) | 회원·세션, 실시간 통신(SSE), Redis |
-| 김원기 | [@cylin0201](https://github.com/cylin0201) | 도메인 이벤트, 기록, 낙찰 후보와 거래, 인프라 |
+| 최한기 | [@choicold](https://github.com/choicold) | 입찰, 현재가와 리더보드, 입찰 동시성 |
 
 ## 역할을 나눈 과정
 
