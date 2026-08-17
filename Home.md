@@ -86,7 +86,7 @@
 
 | [기승민](https://github.com/KiSeungMin) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) | [정우재](https://github.com/Woojae-Jeong) | [김원기](https://github.com/cylin0201) |
 | :---: | :---: | :---: | :---: | :---: |
-| <img width="110" alt="photo" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" />| <img src="https://github.com/choiseoji.png" width="110"> | <img width="110" alt="IMG_8795_6" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> | <img src="https://github.com/Woojae-Jeong.png" width="110"> | <img width="110" alt="KakaoTalk_Photo_2026-08-17-12-09-19" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" width="110" />|
+| <img width="110" alt="photo" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" />| <img width="110" alt="3x4 event1" src="https://github.com/user-attachments/assets/c00b45ee-9954-4f84-8120-c44b0544dbbd" /> | <img width="110" alt="IMG_8795_6" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> | <img src="https://github.com/Woojae-Jeong.png" width="110"> | <img width="110" alt="KakaoTalk_Photo_2026-08-17-12-09-19" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" width="110" />|
 | **경매 운영** | **실시간 · Redis** | **입찰** | **실시간 · Redis** | **이벤트 · 낙찰** |
 
 
