@@ -58,9 +58,43 @@ logging:
 | 접근 로그 | `global/logging/AccessLogFilter.java` |
 | traceId 주입 | `global/logging/TraceIdFilter.java` |
 
-## 남은 것
+## 라벨
 
-> **TODO(담당자)**: Loki에 붙는 라벨과, Grafana에서 자주 쓰는 LogQL 쿼리를 몇 개 적어 주세요.
+`logback-spring.xml`의 `<labels>`에 셋만 있습니다.
+
+| 라벨 | 값 |
+| --- | --- |
+| `app` | `upbid` |
+| `host` | `${HOSTNAME}` (컨테이너 호스트명). 인스턴스를 늘리면 이 값으로 갈립니다 |
+| `level` | 로그 레벨 |
+
+**`traceId`는 라벨이 아닙니다.** 값마다 시계열이 새로 생겨서 Loki가 감당하지 못합니다. 대신 loki4j의 기본 `structuredMetadata`가 `*=%mdc`라 **MDC 값이 통째로 실려 나가고**, 본문 패턴에도 `[%mdc{traceId:-}]`로 들어갑니다.
+
+> **라벨은 줄바꿈으로 나눕니다. 쉼표가 아닙니다.** loki4j 2.0의 기본 `pairSeparator`가 `regex:\n|\r`라, 한 줄에 쉼표로 이어 쓰면 기동할 때 예외가 나고 앱이 뜨지 않습니다. 들여쓰기도 키에 섞이므로 왼쪽에 붙여 씁니다.
+
+## 자주 쓰는 LogQL
+
+```
+{app="upbid", level="ERROR"}                     에러만. 슬랙으로 나간 것과 같습니다
+{app="upbid"} |= "8f3c1a2b"                      traceId 하나로 요청 하나를 따라갑니다
+{app="upbid"} |= "요청 - " |= "POST /api/v1/auction-items"   특정 엔드포인트의 접근 로그
+{app="upbid", level="WARN"} |= "요청 - "          5xx 응답. 5xx는 warn으로 남깁니다
+{app="upbid"} |= "물품 마감 실행"                  마감이 언제 몇 ms 지연으로 돌았는지
+{app="upbid"} |= "마감 예약을 못 읽는다"            Redis 단절 구간
+sum(count_over_time({app="upbid", level="ERROR"}[5m]))      5분간 에러 수
+```
+
+`host` 라벨을 붙이면 인스턴스별로 가릴 수 있습니다(`{app="upbid", host="..."}`).
+
+## 앱을 지키는 자리
+
+**Loki가 죽거나 느려지면 못 보낸 로그가 앱 힙에 쌓입니다.** 배포 서버는 힙이 490MB인데 이미 스왑을 쓰고 있어서, 여기서 메모리를 더 먹으면 바로 Full GC 정지로 이어집니다([JVM 메모리 · Swap · Full GC](Performance-JVM-메모리-GC)). 그래서 큐를 기본값보다 훨씬 작게 잡고 **넘치면 버립니다.** 버려도 콘솔에는 남습니다.
+
+| 설정 | 값 | 왜 |
+| --- | --- | --- |
+| `sendQueueMaxBytes` | 8 MB | 기본값(수십 MB)이면 힙을 위협합니다 |
+| `maxBytes` | 1 MB | 큐가 배치의 5배 이상이어야 경고가 안 납니다. 큐를 키우는 대신 배치를 줄였습니다 |
+| `maxItems` | 1,000 | 접근 로그 한 줄이 150B 남짓이라 대개 이 조건이 먼저 걸립니다 |
 
 ---
 

@@ -62,7 +62,15 @@
 
 ## 남은 것
 
-> **TODO(담당자)**: 아래 조회 경로에 인덱스가 필요한지 EXPLAIN으로 확인하고 결과를 적어 주세요.
+**FK 인덱스가 이미 덮고 있는 것부터 갈라 둡니다.** MySQL이 외래키마다 인덱스를 자동으로 만들기 때문에, 아래 셋 중 둘은 단일 컬럼 조회라면 이미 인덱스를 탑니다.
+
+| 조회 경로 | 지금 있는 것 | 아직 모르는 것 |
+| --- | --- | --- |
+| 경매방 물품 목록 | `auction_room_id` FK 인덱스 | `status`까지 묶은 복합 인덱스가 이득인지 |
+| 참여 경매방 목록 | `user_id` FK 인덱스 | 정렬과 함께 쓸 때도 충분한지 |
+| 낙찰 후보 순위 | `auction_item_id` FK 인덱스 + V2 `idx_dc_auction_status_rank` | V2 인덱스가 순위 조회를 다 받아내는지 |
+
+> **TODO(담당자)**: 위 "아직 모르는 것"을 EXPLAIN으로 확인하고 결과를 적어 주세요.
 >
 > - `auction_items(auction_room_id, status)` — 경매방 물품 목록
 > - `deal_candidates(auction_item_id, candidate_rank)` — V2 인덱스로 충분한지

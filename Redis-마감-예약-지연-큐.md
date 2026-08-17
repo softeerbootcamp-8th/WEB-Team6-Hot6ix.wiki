@@ -53,9 +53,20 @@ claimDue(now, 50, 30s)
 | `upbid.auction.close.backlog` | 큐에 밀린 예약 수 |
 | `upbid.auction.close.delay` | 예정 시각과 실제 실행 사이의 지연 |
 
-## 남은 것
+## 큐가 둘인 이유
 
-> **TODO(담당자)**: ZSET 키 이름과, 마감·알림 두 큐가 키를 어떻게 나눠 쓰는지 적어 주세요.
+키를 나눠 쓰고 이름은 `AuctionSchedulingConfig`에 상수로 있습니다.
+
+| 큐 | 키 | score | 폴링 주기 | 가시성 유예 |
+| --- | --- | --- | --- | --- |
+| 마감 | `auction:close:due` | 마감 시각 (epoch millis) | `CLOSE_POLL_INTERVAL_MS` 기본 100ms | `CLOSE_VISIBILITY_TIMEOUT` 기본 30s |
+| 마감 임박 알림 | `auction:closing-soon:due` | 알림 시각 | `CLOSING_SOON_POLL_INTERVAL_MS` 기본 500ms | `CLOSING_SOON_VISIBILITY_TIMEOUT` 기본 10s |
+
+**하나로 합치지 않은 이유는 주기와 유예가 다르기 때문입니다.** 마감은 늦으면 사용자가 바로 보게 되므로 100ms로 촘촘히 돌고, 알림은 그보다 덜 급합니다. 그리고 **재동기화 때 다루는 방식도 다릅니다.** 마감 예약은 DB 값으로 덮어쓰고(`schedule`), 알림 예약은 없을 때만 넣습니다(`scheduleIfAbsent`). 알림 시각은 앞으로 당겨질 일이 없기 때문입니다. → [자동 마감 멈춤](TS-자동-마감-멈춤)
+
+**멤버는 물품 id이고 score가 실행 시각입니다.** 집을 때는 score가 지난 멤버를 꺼내 가시성 유예만큼 뒤로 밀어 두고, 처리가 끝나면 지웁니다. 처리 중 서버가 죽으면 유예가 지나 다시 집힙니다.
+
+`ZADD`에 `GT` 옵션을 쓰는 자리가 있습니다. 이미 있는 score보다 클 때만 갱신하는 것이라 **연장은 뒤로만 밀립니다.** 앞으로 당기는 것은 앞당기기 경로에서 따로 덮어씁니다.
 
 ---
 

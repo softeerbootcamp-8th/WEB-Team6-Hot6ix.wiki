@@ -33,7 +33,32 @@
 | `type` | `EventType` | 위 표의 값 |
 | `roomId` | Long | 어느 경매방의 이벤트인지 |
 
-> **TODO(실시간 담당)**: 이벤트별 나머지 필드를 표로 채워 주세요. `global/event/payload/*.java`가 원본입니다.
+## 이벤트별 나머지 필드
+
+`global/event/payload/*.java`에서 그대로 옮겼습니다. 공통 셋 뒤에 붙는 필드입니다.
+
+| `EventType` | 필드 |
+| --- | --- |
+| `ROOM_ENTERED` | `participantCount: int` |
+| `ROOM_CLOSED` | `roomTitle: String` |
+| `ROOM_UPDATED` | 없음 (방을 다시 읽으라는 신호입니다) |
+| `ITEM_ADDED` | `addedCount: int` |
+| `ITEM_REMOVED` | `itemId: Long` |
+| `ITEM_STARTED` | `itemId: Long`, `itemName: String`, `endAt: LocalDateTime` |
+| `BID_PLACED` | `itemId: Long`, `itemName: String`, `bidderNickname: String`, `bidPrice: Long` |
+| `SOFT_CLOSE_EXTENDED` | `itemId: Long`, `itemName: String`, `extendSeconds: int`, `endAt: LocalDateTime` |
+| `ITEM_CLOSING_SOON` | `itemId: Long`, `itemName: String`, `remainingSeconds: int` |
+| `ITEM_CLOSE_ADVANCED` | `itemId: Long`, `itemName: String`, `remainingSeconds: int`, `endAt: LocalDateTime` |
+| `ITEM_ENDED` | `itemId: Long`, `itemName: String`, `finalPrice: Long`, `winnerNickname: String` |
+| `ITEM_PASSED` | `itemId: Long`, `itemName: String` |
+| `DEAL_RIGHT_ASSIGNED` | `itemId: Long`, `dealCandidateId: Long`, `candidateRank: Integer`, `bidderUserId: Long`, `bidAmount: Long` |
+| `WINNER_DECIDED` | `itemId: Long`, `winnerUserId: Long`, `winningPrice: Long` |
+
+**`itemName`이 여러 이벤트에 들어 있는 것은 화면이 이름만으로 한 줄을 그릴 수 있게 하려는 것입니다.** 피드에 "○○에 12,000원 입찰"을 띄우려면 이름이 필요한데, 이벤트마다 물품을 다시 조회하면 그 조회가 마감 경로 안에서 돕니다.
+
+**`endAt`을 싣는 이벤트가 셋입니다**(`ITEM_STARTED`, `SOFT_CLOSE_EXTENDED`, `ITEM_CLOSE_ADVANCED`). 마감 시각을 바꾸는 이벤트들이고, 화면 카운트다운이 이 값으로 다시 맞춰집니다. **여기에 시간대 정보가 없습니다.** 서버와 기기가 모두 KST라는 가정에 기대고 있어서 해외 접속에서는 어긋납니다. → [타임존 9시간 오차](TS-타임존-9시간-오차)
+
+**낙찰 쪽 이벤트는 사용자 id를 싣고 닉네임을 싣지 않습니다**(`DEAL_RIGHT_ASSIGNED`, `WINNER_DECIDED`). 당사자만 보는 값이라 화면이 따로 조회합니다. 반대로 `ITEM_ENDED`는 방 전체에 나가므로 닉네임을 실어 보냅니다.
 
 ## 알림 보드에 보이는 것과 아닌 것
 

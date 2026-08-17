@@ -64,7 +64,7 @@ DEL 직후        auction:close:due 0   auction:closing-soon:due 0
 
 **`lockAtLeastFor`는 실행 주기보다 짧아야 합니다.** 주기와 같거나 길면 다음 tick이 제 락에 막혀 건너뛰고, 주기를 줄여도 그만큼 안 돕니다. 재동기화를 10초로 당기면서 같이 2초로 내렸습니다.
 
-**복구 쿼리가 전체 스캔입니다.** `IN_PROGRESS` 물품을 status로 찾는데 인덱스가 없습니다. 지금 표 크기에서는 문제가 안 될 것으로 보지만 **실측은 안 했습니다.** → [#335](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/335) · [인덱스 설계](Database-인덱스-설계)
+**복구 쿼리는 한동안 전체 스캔이었습니다.** `IN_PROGRESS` 물품을 status로 찾는데 인덱스가 없었고, 끝난 물품은 지우지 않으니 **몇 건 찾자고 읽는 행이 표와 함께 계속 늘어나는 구조**였습니다. V4에서 `auction_items(status, end_at)` 인덱스를 넣어 최악 6,436ms가 31.1ms가 됐습니다(#335). → [인덱스 설계](Database-인덱스-설계)
 
 관련 문서: [마감 예약 지연 큐](Redis-마감-예약-지연-큐) · [MySQL 정합성](Redis-MySQL-정합성) · [TTL과 장애 대응](Redis-TTL과-장애-대응) · [서버 재시작 복구](실시간-경매-서버-재시작-복구)
 

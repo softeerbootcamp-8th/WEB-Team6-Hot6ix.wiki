@@ -46,7 +46,7 @@
 **남은 것과 안 한 검증**
 
 - **이슈는 이 수정으로 닫히지 않습니다.** 남은 시간이 자리마다 다른 것(SSE와 REST 응답 형식 변경이라 프론트 합의 필요)과 앞당기기가 물품을 바로 안 닫는 것(제품 동작 변경이라 팀 합의 필요)이 남았습니다. → [마감 앞당기기](실시간-경매-마감-앞당기기)
-- **10초 주기의 조회 부담을 안 쟀습니다.** `findScheduleTargets`가 `auction_items` 전체 스캔이고(`status` 인덱스 없음) 그것이 6배 자주 돕니다. 별도 이슈([#335](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/335))로 뺐습니다.
+- **10초 주기의 조회 부담은 별도 이슈([#335](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/335))로 빼서 나중에 처리했습니다.** `findScheduleTargets`가 `auction_items` 전체를 훑고 있었고, V4에서 `(status, end_at)` 인덱스를 넣어 최악 6,436ms가 31.1ms가 됐습니다. → [인덱스 설계](Database-인덱스-설계)
 - **락 2초가 서버 여러 대에서 맞는 값인지 확인 못 했습니다.** 로컬은 한 대라 재현이 안 됩니다.
 - **덮어쓰기로 생기는 중복 처리의 실제 빈도도 안 쟀습니다.**
 
