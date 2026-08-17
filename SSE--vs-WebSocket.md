@@ -207,16 +207,4 @@ SSE 연결 종료
 
 ---
 
-## 8. 참고 자료
-
-- [WHATWG HTML Standard - Server-sent events](https://html.spec.whatwg.org/dev/server-sent-events.html)
-- [MDN - Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)
-- [Spring Framework - WebSockets](https://docs.spring.io/spring-framework/reference/web/websocket.html)
-- [RFC 6455 - The WebSocket Protocol](https://www.rfc-editor.org/rfc/rfc6455)
-- [RFC 9113 - HTTP/2](https://httpwg.org/specs/rfc9113.html)
-- [Nginx - HTTP/2 module](https://nginx.org/en/docs/http/ngx_http_v2_module.html)
-- [Nginx - WebSocket proxying](https://nginx.org/en/docs/http/websocket.html)
-
----
-
 [← 위키 홈으로](Home)
