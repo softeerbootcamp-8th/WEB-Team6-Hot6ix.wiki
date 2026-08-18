@@ -191,7 +191,7 @@ upbid:
 | 서비스 전체 일일 발송 | 500건 | `DAILY_TOTAL_LIMIT_EXCEEDED` |
 | 인증번호 입력 실패 | 5회 (초과 시 코드 폐기) | `CODE_MAX_FAIL_EXCEEDED` |
 
-마지막 총량 제한은 어뷰징 방어가 아니라 **과금 방어**입니다. 자세한 내용은 [전화번호 인증](Auth-전화번호-인증)을 참고합니다.
+마지막 총량 제한은 어뷰징 방어가 아니라 **과금 방어**입니다.
 
 Slack 알림도 자체 쿨다운(`SlackRateLimiter`)을 갖고 있지만, 이쪽은 Redis가 아니라 인스턴스 메모리(`ConcurrentHashMap`) 기반입니다. logback이 만드는 `SlackAppender`가 쓰는 객체라 Spring 빈이 될 수 없기 때문입니다 ([Slack 알림](Monitoring-Slack-알림)).
 
@@ -250,7 +250,6 @@ TTL을 `capacity / refill_rate`로 계산하므로 0이면 이 식이 성립하�
 - [Soft Close 자동 연장](실시간-경매-Soft-Close-자동-연장)
 - [Redis Key 설계](Redis-Key-설계)
 - [Redis 도입 배경](Redis-도입-배경)
-- [전화번호 인증](Auth-전화번호-인증)
 - [부하 테스트 전략](Performance-부하-테스트-전략)
 - [Slack 알림](Monitoring-Slack-알림)
 

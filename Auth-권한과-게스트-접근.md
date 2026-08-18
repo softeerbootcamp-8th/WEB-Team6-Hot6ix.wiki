@@ -1,7 +1,5 @@
 # 인증 설계
 
-> **상태**: 작성 중 · **담당**: 최서지
->
 > Spring Security 없이 Interceptor와 커스텀 어노테이션으로 회원/비회원 인증을 구현한 과정입니다.
 
 ## 1. Interceptor 도입
@@ -114,7 +112,6 @@ ResponseEntity<...> getRoomWithContext(@LoginUserId Long userId, ...);
 
 # 권한과 게스트 접근
 
-> 아래는 **저장소 코드에서 확인한 사실**입니다. 담당자가 보완해 주세요.
 
 ## 두 개의 어노테이션
 
@@ -169,9 +166,9 @@ ResponseEntity<...> getRoomWithContext(@LoginUserId Long userId, ...);
 
 그래서 `findByXxxAndDeletedAtIsNull` 같은 쿼리 메서드를 씁니다.
 
-## 남은 것
+## 추가 확인 대상
 
-> **TODO(인증 담당)**: 판매자 전용 엔드포인트를 어떻게 구분하는지(별도 어노테이션인지 서비스 내 검증인지), 그리고 SSE 구독에서 세션이 만료되면 어떻게 되는지 적어 주세요.
+판매자 전용 엔드포인트의 구분 방식과 SSE 구독 중 세션이 만료됐을 때의 동작은 이 문서의 범위에 포함되지 않았습니다.
 
 ---
 

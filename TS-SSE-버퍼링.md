@@ -1,7 +1,5 @@
 # 운영에서 SSE 스트림이 버퍼링되던 문제
 
-> **담당**: 기승민
->
 > 2026년 8월 4일. 서버는 연결 완료 로그를 찍는데 클라이언트에는 15초 동안 헤더 한 줄도 안 갔습니다. `X-Accel-Buffering` 헤더로 해결했습니다. ([PR #161](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/161))
 
 ## 증상

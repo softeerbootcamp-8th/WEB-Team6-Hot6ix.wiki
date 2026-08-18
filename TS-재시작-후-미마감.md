@@ -1,7 +1,5 @@
 # 경매 중 서버 재시작 시 물품이 마감되지 않던 문제
 
-> **담당**: 기승민
->
 > 마감 예약이 JVM 메모리에만 있어서, 예약을 건 서버가 내려가면 그 물품은 마감되지 않은 채 유지됐습니다. 예약을 Redis ZSET으로 옮겨 고쳤습니다([#289](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/289), [#290](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/290)).
 
 ## 증상

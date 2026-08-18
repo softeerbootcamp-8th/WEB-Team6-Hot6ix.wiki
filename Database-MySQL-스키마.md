@@ -1,9 +1,5 @@
 # MySQL 스키마
 
-> 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
-> 코드가 바뀌면 이 페이지도 같이 고칩니다.
-
-
 MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 ([Flyway 마이그레이션](Database-Flyway-마이그레이션)).
 
 - ERD: <https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY>

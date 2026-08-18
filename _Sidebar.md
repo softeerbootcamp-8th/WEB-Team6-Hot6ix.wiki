@@ -58,13 +58,9 @@
 
 **🔐 인증과 권한**
 
-- [인증 구조 개요](Auth-인증-구조-개요)
 - [세션 vs JWT](Auth-세션-vs-JWT)
-- [카카오 OAuth](Auth-카카오-OAuth)
-- [전화번호 인증](Auth-전화번호-인증)
 - [Redis Session 전환](인메모리-세션-‐--Redis-세션으로-전환)
 - [권한과 게스트 접근](Auth-권한과-게스트-접근)
-- [탈퇴와 개인정보](Auth-탈퇴와-개인정보)
 
 **💾 데이터베이스**
 
@@ -84,7 +80,6 @@
 - [Baseline](Performance-Baseline)
 - [DB 커넥션 풀](Performance-DB-커넥션-풀)
 - [물품 행 락 병목](Performance-물품-행-락-병목)
-- [SSE 팬아웃](Performance-SSE-팬아웃)
 - [JVM 메모리와 GC](Performance-JVM-메모리-GC)
 - [결과 조회 캐싱](Performance-결과-조회-캐싱)
 - [Redis 전환 후 재측정](Performance-Redis-전환-후-재측정)
@@ -116,14 +111,9 @@
 - [Full GC 20.8초 멈춤](TS-Full-GC-멈춤)
 - [SSE 스트림 버퍼링](TS-SSE-버퍼링)
 - [타임존 9시간 오차](TS-타임존-9시간-오차)
-- [끊어진 SSE 연결](TS-SSE-끊어진-연결)
 - [ddl-auto 데이터 소실](TS-ddl-auto-데이터-소실)
 - [재시작 후 미마감](TS-재시작-후-미마감)
 - [자동 마감 멈춤](TS-자동-마감-멈춤)
-- [Redis Seed 유실](TS-Redis-Seed-유실)
-- [RoomClosed 이벤트 유실](TS-RoomClosed-유실)
-- [프록시 헤더와 Swagger](TS-프록시-헤더-Swagger)
-- [share_code 세션 오염](TS-share-code-세션-오염)
 - [측정 멱등키 누락](TS-측정-멱등키-누락)
 - [측정 설정 미반영](TS-측정-설정-미반영)
 

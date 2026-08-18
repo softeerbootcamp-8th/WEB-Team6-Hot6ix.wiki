@@ -1,7 +1,5 @@
 # Redis 전환 후 재측정
 
-> **담당**: 기승민
->
 > 입찰 판정을 Redis Lua로, 영속화를 Stream으로 옮긴 뒤([#337](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/337)) 배포 서버에서 처음 부하를 걸었습니다. 원래 목적이던 Full GC는 안 나왔고, 마감 쪽에서 새 병목이 나왔습니다.
 
 ## 무엇을 왜 쟀는가

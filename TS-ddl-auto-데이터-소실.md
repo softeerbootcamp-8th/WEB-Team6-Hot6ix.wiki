@@ -1,7 +1,5 @@
 # ddl-auto가 create여서 재배포마다 데이터가 사라진 문제
 
-> **담당**: 기승민
->
 > 이슈 [#49](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/49)가 3분 만에 닫혀 있었고 코드에는 흔적이 없었습니다. 실제로 고친 것은 이슈 [#96](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/96)입니다.
 
 ## 증상

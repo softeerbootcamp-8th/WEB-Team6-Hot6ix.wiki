@@ -1,7 +1,5 @@
 # 도메인 모델과 ERD
 
-> **담당**: 기승민 (개인 담당 영역이 아니라 비어 있던 페이지입니다)
->
 > 도메인이 어떻게 갈리는지와 경계에서 무엇이 오가는지를 적습니다. ERD 원본은 [ERDCloud](https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY)이고 **컬럼 단위는 [MySQL 스키마](Database-MySQL-스키마)**에 있습니다.
 
 ## 개요

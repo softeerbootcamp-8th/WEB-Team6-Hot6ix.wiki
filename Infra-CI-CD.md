@@ -1,9 +1,5 @@
 # CI/CD
 
-> 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
-> 코드가 바뀌면 이 페이지도 같이 고칩니다.
-
-
 GitHub Actions입니다. 워크플로는 `.github/workflows/`에 셋 있습니다.
 
 | 파일 | 대상 |
@@ -143,9 +139,9 @@ pnpm format:check && pnpm lint && pnpm exec vite build && pnpm exec tsc -b
 ./gradlew build
 ```
 
-## 남은 것
+## 현재 제한
 
-> **TODO(인프라 담당)**: 배포 후 health check와 실패 시 롤백이 아직 없습니다. 그리고 무중단 배포도 없어서 배포할 때마다 서비스가 끊깁니다. 계획이 있으면 적어 주세요.
+배포 후 health check와 실패 시 롤백은 구현하지 않았습니다. 무중단 배포도 지원하지 않아 배포 중에는 서비스가 끊깁니다.
 
 ---
 

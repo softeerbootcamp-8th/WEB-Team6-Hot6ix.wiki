@@ -1,9 +1,5 @@
 # 인덱스 설계
 
-> 아래는 **저장소 코드에서 확인한 사실**입니다. 배경과 트레이드오프, 측정값은 담당자가 채워 주세요.
-> 코드가 바뀌면 이 페이지도 같이 고칩니다.
-
-
 ## 지금 있는 인덱스
 
 | 테이블 | 인덱스 | 어떤 조회 때문에 | 추가 시점 |
@@ -70,13 +66,13 @@ FK 인덱스가 이미 포함하는 경우를 먼저 구분합니다. MySQL이 �
 | 참여 경매방 목록 | `user_id` FK 인덱스 | 정렬과 함께 쓸 때도 충분한지 |
 | 낙찰 후보 순위 | `auction_item_id` FK 인덱스 + V2 `idx_dc_auction_status_rank` | V2 인덱스가 순위 조회를 다 받아내는지 |
 
-> **TODO(담당자)**: 위 "아직 모르는 것"을 EXPLAIN으로 확인하고 결과를 적어 주세요.
->
-> - `auction_items(auction_room_id, status)` — 경매방 물품 목록
-> - `deal_candidates(auction_item_id, candidate_rank)` — V2 인덱스로 충분한지
-> - `auction_participants(user_id)` — 참여 경매방 목록
->
-> 그리고 N+1 실측(`default_batch_fetch_size`를 끄고 쿼리 수 세기)도 같이 하면 좋겠습니다.
+추가 확인 대상은 다음과 같습니다.
+
+- `auction_items(auction_room_id, status)` — 경매방 물품 목록
+- `deal_candidates(auction_item_id, candidate_rank)` — V2 인덱스로 충분한지
+- `auction_participants(user_id)` — 참여 경매방 목록
+
+N+1 여부는 `default_batch_fetch_size`를 끈 상태의 쿼리 수도 함께 봐야 합니다.
 
 ---
 
