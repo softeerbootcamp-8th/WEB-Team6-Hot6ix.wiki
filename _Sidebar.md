@@ -59,6 +59,7 @@
 **🔐 인증과 권한**
 
 - [세션 vs JWT](세션-vs-JWT)
+- [카카오 OAuth 연동](카카오-OAuth-연동)
 - [인메모리 세션에서 Redis Session으로 전환](인메모리-세션에서-Redis-Session으로-전환)
 - [권한과 게스트 접근](Auth-권한과-게스트-접근)
 
