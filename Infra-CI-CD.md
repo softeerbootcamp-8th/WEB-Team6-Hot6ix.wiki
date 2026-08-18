@@ -12,7 +12,7 @@ GitHub Actions입니다. 워크플로는 `.github/workflows/`에 셋 있습니�
 | `CICD-FE.yml` | `frontend/**` 변경 |
 | `pr-agent.yml` | PR 리뷰 |
 
-**둘 다 paths 필터가 걸려 있어 한쪽만 바뀌면 한쪽만 돕니다.**
+둘 다 paths 필터가 걸려 있어 한쪽만 바뀌면 한쪽만 돕니다.
 
 ## 트리거
 
@@ -52,7 +52,7 @@ CD는 테스트를 다시 돌리지 않습니다. PR 단계에서 이미 검증�
 
 ### compose와 .env를 서버에 두지 않는 이유
 
-**배포할 때마다 새로 만들어 올립니다.**
+배포할 때마다 새로 만들어 올립니다.
 
 `strip_components: 2`로 `backend/deploy/` 두 단계를 잘라내 `/home/ubuntu/app` 바로 아래 놓습니다. 경로가 어긋나면 compose 프로젝트 이름이 바뀌어 기존 컨테이너를 교체하지 못합니다.
 
@@ -90,7 +90,7 @@ pnpm install --frozen-lockfile
 → pnpm exec tsc -b
 ```
 
-**`pnpm build`(= `tsc -b && vite build`)를 그대로 쓸 수 없습니다.** `src/routeTree.gen.ts`가 gitignore 대상이고 이 파일을 만드는 주체가 vite의 라우터 플러그인이라, 새 체크아웃에서 tsc가 먼저 돌면 라우트 타입을 못 찾고 실패합니다. 그래서 **vite build → tsc 순서로 나눴습니다.**
+`pnpm build`(= `tsc -b && vite build`)를 그대로 쓸 수 없습니다. `src/routeTree.gen.ts`가 gitignore 대상이고 이 파일을 만드는 주체가 vite의 라우터 플러그인이라, 새 체크아웃에서 tsc가 먼저 돌면 라우트 타입을 못 찾고 실패합니다. 그래서 **vite build → tsc 순서로 나눴습니다.**
 
 > `pnpm format:check`를 빠뜨리기 쉽습니다. 실제로 PR #113이 이것 때문에 깨진 적이 있습니다.
 

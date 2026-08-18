@@ -66,7 +66,7 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 | `upbid:auction:results:{shareCode}` | String | **`RESULT_CACHE_TTL` 기본 60초** | 종료된 방만 담습니다 |
 | Rate Limit 버킷 | Hash | `capacity / refill_rate` 초 | `token_bucket.lua`가 매번 `EXPIRE`를 다시 걸어 줍니다 |
 
-**입찰 판정에 쓰는 키에 TTL이 없는 것은 의도입니다.** 만료로 사라지면 판정 기준이 오류 없이 사라지는 것이라, 무엇이 진행 중인지는 DB가 정하고 필요하면 다시 채웁니다. → [Seed와 복구](Redis-Seed와-복구)
+입찰 판정에 쓰는 키에 TTL이 없는 것은 의도입니다. 만료로 사라지면 판정 기준이 오류 없이 사라지는 것이라, 무엇이 진행 중인지는 DB가 정하고 필요하면 다시 채웁니다. → [Seed와 복구](Redis-Seed와-복구)
 
 ## 물품 Hash 필드
 
@@ -82,7 +82,7 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 | `totalExtensionSeconds`, `maxTotalExtensionSeconds` | 누적 연장과 상한 |
 | `leaderUserId` | 현재 최고 입찰자. 없을 수 있어 있을 때만 `HSET`합니다 |
 
-**참여자 Set을 먼저 쓰고 물품 Hash를 마지막에 공개합니다.** 실행 전체가 원자적이라 다른 입찰 스크립트는 Hash가 없거나 Set까지 완성된 Hash만 봅니다.
+참여자 Set을 먼저 쓰고 물품 Hash를 마지막에 공개합니다. 실행 전체가 원자적이라 다른 입찰 스크립트는 Hash가 없거나 Set까지 완성된 Hash만 봅니다.
 
 ---
 

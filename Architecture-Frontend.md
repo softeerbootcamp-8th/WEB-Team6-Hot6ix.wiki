@@ -18,7 +18,7 @@ frontend/src/
 
 ## 서버 상태 — Orval + TanStack Query
 
-**직접 axios나 fetch를 호출하지 않습니다.** Orval이 OpenAPI에서 생성한 훅을 씁니다.
+직접 axios나 fetch를 호출하지 않습니다. Orval이 OpenAPI에서 생성한 훅을 씁니다.
 
 ```
 백엔드 Swagger 변경 → pnpm api:gen → 생성된 훅 사용

@@ -6,7 +6,7 @@
 
 ## 구조
 
-**앱이 직접 Loki로 보냅니다.** 앱 서버에 수집기 컨테이너(Promtail 등)를 띄우지 않습니다.
+앱이 직접 Loki로 보냅니다. 앱 서버에 수집기 컨테이너(Promtail 등)를 띄우지 않습니다.
 
 ```gradle
 implementation 'com.github.loki4j:loki-logback-appender:2.0.0'
@@ -68,7 +68,7 @@ logging:
 | `host` | `${HOSTNAME}` (컨테이너 호스트명). 인스턴스를 늘리면 이 값으로 갈립니다 |
 | `level` | 로그 레벨 |
 
-**`traceId`는 라벨이 아닙니다.** 값마다 시계열이 새로 생겨서 Loki가 감당하지 못합니다. 대신 loki4j의 기본 `structuredMetadata`가 `*=%mdc`라 **MDC 값 전체가 포함되고**, 본문 패턴에도 `[%mdc{traceId:-}]`로 들어갑니다.
+`traceId`는 라벨이 아닙니다. 값마다 시계열이 새로 생겨서 Loki가 감당하지 못합니다. 대신 loki4j의 기본 `structuredMetadata`가 `*=%mdc`라 **MDC 값 전체가 포함되고**, 본문 패턴에도 `[%mdc{traceId:-}]`로 들어갑니다.
 
 > **라벨은 줄바꿈으로 나눕니다. 쉼표가 아닙니다.** loki4j 2.0의 기본 `pairSeparator`가 `regex:\n|\r`라, 한 줄에 쉼표로 이어 쓰면 기동할 때 예외가 나고 앱이 뜨지 않습니다. 들여쓰기도 키에 섞이므로 왼쪽에 붙여 씁니다.
 
@@ -88,7 +88,7 @@ sum(count_over_time({app="upbid", level="ERROR"}[5m]))      5분간 에러 수
 
 ## 앱을 지키는 자리
 
-**Loki가 죽거나 느려지면 못 보낸 로그가 앱 힙에 쌓입니다.** 배포 서버는 힙이 490MB인데 이미 스왑을 쓰고 있어서, 여기서 메모리를 더 먹으면 바로 Full GC 정지로 이어집니다([JVM 메모리 · Swap · Full GC](Performance-JVM-메모리-GC)). 그래서 큐를 기본값보다 훨씬 작게 잡고 **넘치면 버립니다.** 버려도 콘솔에는 남습니다.
+Loki가 죽거나 느려지면 못 보낸 로그가 앱 힙에 쌓입니다. 배포 서버는 힙이 490MB인데 이미 스왑을 쓰고 있어서, 여기서 메모리를 더 먹으면 바로 Full GC 정지로 이어집니다([JVM 메모리 · Swap · Full GC](Performance-JVM-메모리-GC)). 그래서 큐를 기본값보다 훨씬 작게 잡고 **넘치면 버립니다.** 버려도 콘솔에는 남습니다.
 
 | 설정 | 값 | 왜 |
 | --- | --- | --- |

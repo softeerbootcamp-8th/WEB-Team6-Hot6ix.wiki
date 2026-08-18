@@ -23,7 +23,7 @@ k6는 안 깔아도 됩니다. `run.sh`가 도커 이미지로 띄우고, 그래
 
 ## Docker Desktop 설정을 한 군데 바꾼다
 
-**Settings → Resources → CPUs를 6개 이상**으로 올립니다.
+Settings → Resources → CPUs를 6개 이상으로 올립니다.
 
 > 앱 2 + MySQL 2를 주고 나면 나머지가 부하 발생기 몫이라, **4코어에서 돌리면 서버보다 부하 발생기가 먼저 막혀서 나온 숫자가 서버 한계가 아니게 됩니다.**
 

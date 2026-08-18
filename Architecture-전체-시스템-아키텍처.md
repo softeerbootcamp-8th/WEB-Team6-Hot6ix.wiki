@@ -36,7 +36,7 @@ flowchart LR
   S -->|SSE| U2[다른 참여자]
 ```
 
-**입찰 판정은 Redis에서 즉시 끝나고, MySQL 저장은 Stream Consumer가 비동기로 합니다.** 자세한 내용은 [Redis Lua 기반 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰)와 [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화)에 있습니다.
+입찰 판정은 Redis에서 즉시 끝나고, MySQL 저장은 Stream Consumer가 비동기로 합니다. 자세한 내용은 [Redis Lua 기반 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰)와 [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화)에 있습니다.
 
 ### 실시간 전파 (읽기)
 

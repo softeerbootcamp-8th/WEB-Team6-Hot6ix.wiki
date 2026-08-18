@@ -12,7 +12,7 @@
 
 ## 원인
 
-**`Idempotency-Key` 헤더가 [#337](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/337)에서 입찰 POST에 필수가 됐는데, 입찰을 보내는 도구 셋이 따라가지 못했습니다.**
+`Idempotency-Key` 헤더가 [#337](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/337)에서 입찰 POST에 필수가 됐는데, 입찰을 보내는 도구 셋이 따라가지 못했습니다.
 
 - k6 `bid.js`
 - 동시 입찰 콘솔 `console-server.py`
@@ -39,7 +39,7 @@
 - **결과 표에서 거절 사유를 구분할 수 없던 것이 문제였습니다.** 400이 전부 `bid_rejected_other`로 합산되어 세션이 깨진 실행과 정상 거절이 구분되지 않습니다. 입찰 성공률이 0이면 표만 보고 넘기지 말고 응답 코드를 직접 봐야 합니다.
 - **측정 전에 짧은 한 줄을 먼저 돌려 입찰 성공이 나오는지 확인합니다.** 이번에도 40초짜리 한 줄로 잡혔습니다.
 
-**검증한 것은 k6 경로뿐입니다.** `console-server.py`와 `dev-console.html`은 같은 원인으로 깨져 있던 것을 함께 고친 것이고 실행해 보지는 않았습니다.
+검증한 것은 k6 경로뿐입니다. `console-server.py`와 `dev-console.html`은 같은 원인으로 깨져 있던 것을 함께 고친 것이고 실행해 보지는 않았습니다.
 
 ---
 

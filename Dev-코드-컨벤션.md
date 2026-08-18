@@ -37,11 +37,11 @@
 
 ### 조회
 
-**다른 도메인 엔티티를 조회해 연관관계에 붙이거나 권한을 확인할 때는 `deleted_at IS NULL`로 거릅니다.** soft delete를 지원하는 엔티티를 단순 `findById`로 조회하면 탈퇴·삭제된 행도 걸려서, 예를 들어 탈퇴한 회원의 userId로도 등록이 되는 문제가 생깁니다. `findByXxxAndDeletedAtIsNull` 같은 쿼리 메서드를 처음부터 만들어 씁니다.
+다른 도메인 엔티티를 조회해 연관관계에 붙이거나 권한을 확인할 때는 `deleted_at IS NULL`로 거릅니다. soft delete를 지원하는 엔티티를 단순 `findById`로 조회하면 탈퇴·삭제된 행도 걸려서, 예를 들어 탈퇴한 회원의 userId로도 등록이 되는 문제가 생깁니다. `findByXxxAndDeletedAtIsNull` 같은 쿼리 메서드를 처음부터 만들어 씁니다.
 
 ### REST 동사
 
-**수정 API의 PATCH/PUT은 mutator의 실제 동작을 보고 정합니다.** "이름이 수정이니까 PATCH"로 기본값을 정하지 않습니다.
+수정 API의 PATCH/PUT은 mutator의 실제 동작을 보고 정합니다. "이름이 수정이니까 PATCH"로 기본값을 정하지 않습니다.
 
 - mutator가 생략된 필드를 기존 값으로 유지하지 않고 요청 값(대개 `null`)으로 덮어쓴다면 그건 **PUT**(전체 교체)입니다
 - 부분 병합으로 만들 거면 mutator에 null 가드를 명시적으로 두고, 전체 교체로 만들 거면 필수 필드를 request DTO에서 `@NotBlank` 등으로 강제합니다

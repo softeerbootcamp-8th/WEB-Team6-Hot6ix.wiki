@@ -17,15 +17,15 @@
 1. `AuctionItemCloseService.closeEarly`가 DB의 `end_at`을 `지금 + 트리거 초`로 바꾸고 커밋합니다
 2. 커밋된 뒤 `AuctionCloseScheduleListener`가 Redis 예약(ZSET)의 시각을 새 값으로 갈아 끼웁니다
 
-**2단계가 실패하면 리스너가 로그만 남기고 넘어갑니다.** 커밋이 끝난 뒤에 도는 리스너라 여기서 예외를 던지면 마감 시각은 이미 앞당겨졌는데 요청만 실패로 보이기 때문입니다.
+2단계가 실패하면 리스너가 로그만 남기고 넘어갑니다. 커밋이 끝난 뒤에 도는 리스너라 여기서 예외를 던지면 마감 시각은 이미 앞당겨졌는데 요청만 실패로 보이기 때문입니다.
 
 그 결과 **DB는 앞당긴 시각인데 Redis 예약은 원래 시각**인 상태가 남고, 마감을 실제로 실행하는 `AuctionClosePoller`는 Redis만 보고 집으므로 물품이 원래 마감까지 열려 있습니다.
 
-**안전망이 이 줄을 못 고쳤습니다.** `AuctionRecoveryRunner`가 진행 중 물품을 DB에서 읽어 예약을 채우는데 `scheduleIfAbsent`라 **예약이 없을 때만** 넣습니다. 예약이 낡은 시각으로 남아 있는 경우는 손대지 않았습니다.
+안전망이 이 줄을 못 고쳤습니다. `AuctionRecoveryRunner`가 진행 중 물품을 DB에서 읽어 예약을 채우는데 `scheduleIfAbsent`라 **예약이 없을 때만** 넣습니다. 예약이 낡은 시각으로 남아 있는 경우는 손대지 않았습니다.
 
 ## 조치
 
-**재동기화가 DB 값으로 덮어쓰게 했습니다.** `AuctionRecoveryRunner`가 마감 예약을 `schedule`로 걸어 예약이 있어도 DB `end_at`으로 맞춥니다.
+재동기화가 DB 값으로 덮어쓰게 했습니다. `AuctionRecoveryRunner`가 마감 예약을 `schedule`로 걸어 예약이 있어도 DB `end_at`으로 맞춥니다.
 
 | 후보 | 내용 | 판단 |
 | --- | --- | --- |

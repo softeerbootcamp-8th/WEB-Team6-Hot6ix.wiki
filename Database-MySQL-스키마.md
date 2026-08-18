@@ -118,7 +118,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 | `accepted_at` | datetime(6) | |
 | `request_id` | — | 멱등 키 (V3에서 추가) |
 
-**`(auction_item_id, amount)` UNIQUE**입니다. 같은 물품에 같은 금액이 두 번 들어갈 수 없어, Redis 판정과 별개로 DB에서도 한 번 더 막힙니다.
+`(auction_item_id, amount)` UNIQUE입니다. 같은 물품에 같은 금액이 두 번 들어갈 수 없어, Redis 판정과 별개로 DB에서도 한 번 더 막힙니다.
 
 ### `deal_candidates`
 

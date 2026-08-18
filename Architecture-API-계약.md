@@ -54,7 +54,7 @@ ApplicationException
        └─ message  사용자에게 보여줄 문구
 ```
 
-**엔드포인트마다 발생 가능한 주요 `ErrorType`을 `@ApiResponse`로 각각 명시합니다.** 성공 응답만 적지 않습니다.
+엔드포인트마다 발생 가능한 주요 `ErrorType`을 `@ApiResponse`로 각각 명시합니다. 성공 응답만 적지 않습니다.
 
 도메인마다 1,000 단위로 블록을 나눠 쓰고, **전체 코드 목록은 [에러 코드](Architecture-에러-코드)에 있습니다.**
 
