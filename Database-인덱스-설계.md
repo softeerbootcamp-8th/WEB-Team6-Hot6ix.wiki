@@ -94,8 +94,6 @@ FK 인덱스가 이미 포함하는 경우를 먼저 구분합니다. MySQL이 �
 | 경매방 물품 목록 | `auction_room_id` FK 인덱스 | `status`까지 묶은 복합 인덱스가 이득인지 |
 | 참여 경매방 목록 | `user_id` FK 인덱스 | 정렬과 함께 쓸 때도 충분한지 |
 
-낙찰 후보 순위는 확인이 끝났습니다 — [위 검증](#deal_candidatesauction_item_id-status-candidate_rank--유지가-맞는-이유)에서 V2 `idx_dc_auction_status_rank`가 Sort 단계까지 없애며 순위 조회를 충분히 받아낸다는 것을 확인했습니다.
-
 추가 확인 대상은 다음과 같습니다.
 
 - `auction_items(auction_room_id, status)` — 경매방 물품 목록
