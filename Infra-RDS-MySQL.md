@@ -21,8 +21,9 @@ Hibernate는 `ddl-auto: validate`로 스키마를 건드리지 못하게 두 번
 ## 스키마 관리 — Flyway
 
 `spring.flyway.baseline-on-migrate: true`가 `application-local.yaml`과 `application-prod.yaml`
-양쪽에 있습니다. **Hibernate `ddl-auto: create`가 먼저 테이블을 만들어 놓은 상태에서 Flyway를
-붙였기 때문입니다(이슈 #96).** 이력 테이블(`flyway_schema_history`)만 없는 상태라, baseline이
+양쪽에 있습니다. 초기에는 잦은 엔티티 변경을 빠르게 반영하기 위해 Hibernate `ddl-auto: create`를
+의도적으로 사용했고, 스키마가 안정된 뒤 Flyway로 전환했습니다(이슈 #96). 기존 테이블은 있지만
+이력 테이블(`flyway_schema_history`)만 없는 상태라, baseline이
 없으면 Flyway가 "테이블이 이미 있다"며 첫 마이그레이션부터 실패합니다.
 
 `spring.jpa.hibernate.ddl-auto: validate`를 base와 prod에 중복으로 넣어 둔 것도 같은 맥락입니다.
