@@ -16,7 +16,7 @@ Hibernate는 `ddl-auto: validate`로 스키마를 건드리지 못하게 두 번
 | 삭제 보호 | 비활성화 |
 | 백업 보존 | 7일, 백업 윈도우 04:27–04:57 KST |
 | 유지보수 윈도우 | 매주 화요일 22:57–23:27 KST |
-| 보안 그룹 | `upbid-sg-rds`(`sg-07981851b96ac8eae`) — `upbid-sg-app`, `upbid-sg-bastion-nat`, `upbid-monitor-sg` **세 보안 그룹 참조로만** 3306 허용, IP 직접 허용 없음 |
+| 보안 그룹 | `upbid-sg-rds` — 앱·배스천·관측 보안 그룹 참조로만 3306 허용, IP 직접 허용 없음 |
 
 ## 스키마 관리 — Flyway
 

@@ -1,17 +1,17 @@
 # AWS 인프라 구성
 
-VPC `10.0.0.0/16`(`vpc-02a9e225dae385d5a`, ap-northeast-2) 안에 서브넷 3개가 있고,
+서울 리전 VPC 안에 서브넷 3개가 있고,
 관리형 NAT Gateway 없이 배스천 EC2 한 대가 NAT·Nginx·SSH 점프박스를 모두 겸합니다.
 
 ## VPC와 서브넷
 
 | 서브넷 | AZ | 유형 | 무엇이 있는지 |
 | --- | --- | --- | --- |
-| `upbid-public-a` | ap-northeast-2a | 퍼블릭 | 배스천 EC2(`t4g.nano`, 사설 `10.0.0.24`, 고정 EIP `3.36.33.153`) |
-| `upbid-private-app-a` | ap-northeast-2a | 프라이빗 | 앱 EC2(`t4g.micro`, `10.0.1.88`), Redis EC2(`10.0.1.194`), 관측 EC2(`10.0.1.119`) |
+| `upbid-public-a` | ap-northeast-2a | 퍼블릭 | 배스천 EC2(`t4g.nano`, 고정 EIP) |
+| `upbid-private-app-a` | ap-northeast-2a | 프라이빗 | 앱 EC2(`t4g.micro`), Redis EC2, 관측 EC2 |
 | `upbid-private-db-c` | ap-northeast-2c | 프라이빗 | RDS MySQL(`db.t4g.micro`) |
 
-라우팅 테이블 3개(`upbid-rt-public`, `upbid-rt-private`, `rtb-0386ae5998f0f0be0`)가 있고,
+퍼블릭·프라이빗용 라우팅 테이블 3개가 있고,
 인터넷 게이트웨이(`upbid-igw`)는 `upbid-rt-public`에만 연결됩니다.
 
 ## 배스천 = NAT + Nginx + SSH 프록시
@@ -19,17 +19,17 @@ VPC `10.0.0.0/16`(`vpc-02a9e225dae385d5a`, ap-northeast-2) 안에 서브넷 3개
 퍼블릭 서브넷에 배스천 EC2 한 대만 있고, 이 한 대가 세 역할을 겸합니다.
 
 - **NAT**: 프라이빗 서브넷(앱, Redis, 관측 EC2)의 아웃바운드 인터넷 트래픽이 이 인스턴스를 거쳐 나갑니다. 관리형 NAT Gateway를 쓰지 않습니다.
-- **Nginx**: `api.upbid.store`를 TLS 종단하고 앱 EC2(`10.0.1.88:8080`)로 프록시합니다. `upbid.store`(apex)도 이 nginx가 받아서 `www.upbid.store`로 리다이렉트만 합니다.
+- **Nginx**: `api.upbid.store`를 TLS 종단하고 프라이빗 서브넷의 앱 EC2로 프록시합니다. `upbid.store`(apex)도 이 nginx가 받아서 `www.upbid.store`로 리다이렉트만 합니다.
 - **SSH 점프박스**: 프라이빗 서브넷 인스턴스로 들어가는 SSH가 이 배스천을 거칩니다.
 
-## 보안 그룹 — `upbid-sg-bastion-nat` (`sg-0e56d047c99a2d3a6`)
+## 배스천 보안 그룹
 
 | IP 버전 | 유형 | 포트 | 소스 | 설명 |
 | --- | --- | --- | --- | --- |
-| IPv4 | 모든 트래픽 | 전체 | `10.0.0.0/16` | `nat` — VPC 내부에서 오는 트래픽(NAT 반환 경로) 전체 허용 |
-| IPv4 | HTTP | 80 | `0.0.0.0/0` | `nginx` |
-| IPv4 | HTTPS | 443 | `0.0.0.0/0` | `nginx_ssl` |
-| IPv4 | SSH | 22 | `115.90.185.254/32` | `bastion` |
+| IPv4 | 모든 트래픽 | 전체 | VPC 내부 | `nat` — NAT 반환 경로 허용 |
+| IPv4 | HTTP | 80 | 전체 인터넷 | `nginx` |
+| IPv4 | HTTPS | 443 | 전체 인터넷 | `nginx_ssl` |
+| IPv4 | SSH | 22 | 허용된 관리자 IP | `bastion` |
 
 
 ## 트래픽 경로
@@ -38,7 +38,7 @@ VPC `10.0.0.0/16`(`vpc-02a9e225dae385d5a`, ap-northeast-2) 안에 서브넷 3개
 flowchart LR
   I[인터넷] -->|IGW: upbid-igw| B["배스천 EC2<br/>NAT + Nginx + SSH<br/>upbid-public-a"]
   B -->|:8080| A["앱 EC2<br/>upbid-private-app-a"]
-  A --> R[("Redis EC2<br/>10.0.1.194")]
+  A --> R[("Redis EC2<br/>프라이빗 서브넷")]
   A --> M[("RDS MySQL<br/>upbid-private-db-c")]
   A -.아웃바운드 NAT 경유.-> B
   R -.아웃바운드 NAT 경유.-> B

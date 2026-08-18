@@ -43,6 +43,8 @@
 | 서버가 여러 대가 될 때 이벤트 전파는 어떻게 대비했는가 | [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) |
 | 마감 직전 입찰은 어떻게 처리하는가 | [Soft Close 자동 연장](실시간-경매-Soft-Close-자동-연장) |
 | 서버가 재시작돼도 물품이 제 시각에 닫히는가 | [마감 예약과 스케줄링](실시간-경매-마감-예약과-스케줄링) · [서버 재시작 복구](실시간-경매-서버-재시작-복구) |
+| Full GC가 앱을 20.8초 멈춘 원인은 무엇인가 | [Full GC 트러블슈팅](TS-Full-GC-멈춤) · [JVM 메모리와 GC](Performance-JVM-메모리-GC) |
+| 성능 측정값을 어떤 조건에서 믿을 수 있는가 | [부하 테스트 전략](Performance-부하-테스트-전략) · [측정용 환경](Infra-측정용-환경) |
 | Redis를 왜 캐시가 아니라 원장으로 쓰는가 | [Redis 도입 배경](Redis-도입-배경) |
 | 처음 정한 기술과 최종이 왜 다른가 | [기술 선택의 변화](회고-기술-선택의-변화) |
 
@@ -53,7 +55,7 @@
 | <img width="96" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" /> | <img width="96" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" /> | <img width="96" src="https://github.com/user-attachments/assets/2895de91-b51d-4a7a-afcb-ff57f09a7f30" /> | <img width="96" src="https://github.com/user-attachments/assets/c00b45ee-9954-4f84-8120-c44b0544dbbd" /> | <img width="96" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> |
 | :---: | :---: | :---: | :---: | :---: |
 | [기승민](https://github.com/KiSeungMin) | [김원기](https://github.com/cylin0201) | [정우재](https://github.com/Woojae-Jeong) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) |
-| 팀장 · 경매 생명주기<br/>Figma·프론트 기반<br/>성능 측정 환경 | 이벤트·낙찰·거래<br/>결과 화면<br/>AWS 배포·Redis 운영 | CI/CD · 회원·세션<br/>인증 화면<br/>SSE 집계·성능 측정 | 공통 계약 · 회원·인증<br/>SSE 연결·복구<br/>멀티 인스턴스 대응 | 입찰·리더보드<br/>이미지 업로드<br/>Redis Stream·상태 동기화 |
+| 마감 스케줄링·복구<br/>부하 측정·GC 분석<br/>Flyway·프론트 기반 | 이벤트·낙찰·거래<br/>결과 화면<br/>AWS 배포·Redis 운영 | CI/CD · 회원·세션<br/>인증 화면<br/>SSE 집계·성능 측정 | 공통 계약 · 회원·인증<br/>SSE 연결·복구<br/>멀티 인스턴스 대응 | 입찰·리더보드<br/>이미지 업로드<br/>Redis Stream·상태 동기화 |
 
 ---
 

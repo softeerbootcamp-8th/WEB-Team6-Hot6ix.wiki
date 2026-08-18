@@ -15,7 +15,7 @@
 | 관측 | Prometheus, Grafana, Loki | 측정용 EC2 (프라이빗 서브넷, 배스천을 NAT로 사용) |
 | 외부 | 카카오 OAuth, NCP SENS(SMS), Slack Webhook | — |
 
-**도메인은 진입점이 둘로 나뉩니다.** `api.upbid.store`는 백엔드로, 배스천의 Nginx가 Let's Encrypt 인증서로 TLS를 종단하고 앱 EC2(`10.0.1.88:8080`)로 프록시합니다. `www.upbid.store`/`upbid.store`는 프론트로, TLS 종단과 정적 파일 서빙을 CloudFront가 맡고 배스천 Nginx는 리다이렉트만 처리합니다.
+**도메인은 진입점이 둘로 나뉩니다.** `api.upbid.store`는 백엔드로, 배스천의 Nginx가 Let's Encrypt 인증서로 TLS를 종단하고 프라이빗 서브넷의 앱 EC2로 프록시합니다. `www.upbid.store`/`upbid.store`는 프론트로, TLS 종단과 정적 파일 서빙을 CloudFront가 맡고 배스천 Nginx는 리다이렉트만 처리합니다.
 
 **운영 애플리케이션 EC2는 한 대입니다.** 아래 Redis Pub/Sub 그림은 실제 서버 대수를 나타내는 배포도가 아니라, 앱 인스턴스가 늘어났을 때 동작하도록 구현한 전파 흐름입니다. 두 인스턴스 검증은 로컬 성능 측정 환경에서 진행했습니다.
 

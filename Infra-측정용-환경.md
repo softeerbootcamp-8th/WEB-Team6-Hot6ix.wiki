@@ -15,19 +15,19 @@
 | 시나리오 | `backend/perf/k6/` | 0(부하 발생기 한계) ~ 11(결과 조회). 입찰과 분산, SSE, 마감, 입장 폭주 등 |
 | 실행 | `backend/perf/run.sh`, `seed.sh` | 결과는 실행별로 `results/index.csv`에 한 줄씩 쌓입니다 |
 | 콘솔 | `backend/perf/console-server.py` | 브라우저 버튼으로 측정을 돌리는 작은 서버 |
-| 배스천 겸 프록시 | `10.0.0.24` (EIP `3.36.33.153`) · **`t4g.nano`** | nginx 1.24.0 + TLS 종료. `api.upbid.store`는 ALB가 아니라 이 EIP의 A 레코드입니다 |
-| 앱 서버 | `10.0.1.88` · **`t4g.micro`** (906 MiB) | 컨테이너 `mem_limit` 700 MiB, `NanoCpus=0`(제한 없음), 힙 상한 약 490 MiB |
-| 측정 EC2 | `10.0.1.119` (프라이빗, NAT로 나감) | 부하 발생기와 Prometheus. Grafana는 SSH 터널로만 봅니다 |
-| RDS | `10.0.2.14` · MySQL 8.4.9 | 측정 EC2에서 3306이 열려 있어야 채워지는 칸이 있습니다 |
+| 배스천 겸 프록시 | 퍼블릭 서브넷 · **`t4g.nano`** | nginx 1.24.0 + TLS 종료. `api.upbid.store`가 이 서버를 가리킵니다 |
+| 앱 서버 | 프라이빗 서브넷 · **`t4g.micro`** (906 MiB) | 컨테이너 `mem_limit` 700 MiB, `NanoCpus=0`(제한 없음), 힙 상한 약 490 MiB |
+| 측정 EC2 | 프라이빗 서브넷, NAT 경유 | 부하 발생기와 Prometheus. Grafana는 SSH 터널로만 봅니다 |
+| RDS | 프라이빗 DB 서브넷 · MySQL 8.4.9 | 측정 EC2에서 3306이 열려 있어야 채워지는 칸이 있습니다 |
 
 ## 동작
 
 ```
-사용자 ──HTTPS──► 배스천 3.36.33.153 (nginx, TLS 종료) ──► 앱 10.0.1.88:8080 ──► RDS
-                   t4g.nano                                 t4g.micro
+사용자 ──HTTPS──► api.upbid.store (배스천 nginx, TLS 종료) ──► 앱 EC2 ──► RDS
+                   t4g.nano                                  t4g.micro
 
-측정 EC2 10.0.1.119 ─┬─ NAT ─► IGW ─► 3.36.33.153 (사용자 경로 재현)
-                     └─ VPC 직접 ───► 10.0.1.88:8080 (앱 직접)
+측정 EC2 ─┬─ NAT·인터넷 경유 ─► api.upbid.store (사용자 경로 재현)
+          └─ VPC 내부 경로 ───► 앱 EC2 (앱 직접)
 ```
 
 같은 시나리오를 `BASE_URL`만 바꿔 두 번 돌립니다.
@@ -35,7 +35,7 @@
 | | `BASE_URL` | 재는 것 |
 | --- | --- | --- |
 | 전체 경로 | `https://api.upbid.store/api/v1` | 사용자가 겪는 값 |
-| 앱만 | `http://10.0.1.88:8080/api/v1` | 프록시와 TLS를 뺀 앱 자체 |
+| 앱만 | 프라이빗 주소의 `/api/v1` | 프록시와 TLS를 뺀 앱 자체 |
 
 차이가 곧 배스천의 비용입니다(다만 델타에 TLS 비용이 같이 들어갑니다). 앱 직접 호출이 그냥 되는 이유는 세션 쿠키가 `secure: false` 기본값이라 평문 요청에도 세션이 붙기 때문입니다.
 
