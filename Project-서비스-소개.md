@@ -6,7 +6,8 @@
 >
 > Up은 올라가는 입찰가를, Bid는 입찰을 의미합니다.
 
-![UpBid 라이브 경매방](assets/screens/라이브-경매방-데스크톱.png)
+<img width="2000" alt="636759938-41de22a8-c9ff-4021-93dd-c0a7ce8162f3" src="https://github.com/user-attachments/assets/ce9de467-6dca-497c-b421-ba574213345e" />
+
 
 ## 한눈에 보는 UpBid
 
