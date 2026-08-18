@@ -2,7 +2,7 @@
 
 ERD: https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY ("UpBid_ERD")
 
-현재 실제로 존재하는 테이블은 8개입니다. 노션 기획 문서에 등장했던 `outbox_events`,
+현재 실제로 존재하는 테이블은 8개입니다. 초기 기획 문서에 등장했던 `outbox_events`,
 `user_sessions`, `phone_verifications`는 아직 ERD에도 코드(Entity)에도 없습니다.
 셋 다 "예정" 단계일 뿐 확정된 스키마가 아니라서, 구현되기 전까지는 이 문서에도
 올리지 않습니다.
@@ -146,7 +146,7 @@ ERD: https://www.erdcloud.com/d/4FRa83M5MbkZsMeYY ("UpBid_ERD")
 - `(auction_room_id, user_id)` — 참여자 중복 참여를 막으려면 복합 UNIQUE가 필요해 보인다.
 - 입찰 조회용 인덱스 — 예: `(auction_item_id, accepted_at, id)`.
 - 금액·시간 컬럼에 대한 CHECK 조건 (예: 입찰 금액이 현재가+최소단위 이상인지).
-- 중복 입찰 요청 방지를 위한 멱등키 — 노션 API 명세 초안에 `Idempotency-Key` 헤더
+- 중복 입찰 요청 방지를 위한 멱등키 — 초기 API 명세에 `Idempotency-Key` 헤더
   아이디어가 있다 ([API 명세](API-명세) 참고, 아직 구현 전).
 - `deal_candidates`(차순위 후보)의 우선순위를 나타내는 컬럼 — 현재 스키마에는
   순번 개념이 없어, 여러 후보 중 다음 순서를 어떻게 판단할지 정해야 한다.

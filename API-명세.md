@@ -90,7 +90,7 @@ Validation 에러 응답 (`ValidationError`):
 
 ## 멱등성 (설계 초안, 미구현)
 
-노션 API 명세 초안에는 입찰 생성 요청(`POST /auction-items/{id}/bids`)에
+초기 API 명세에는 입찰 생성 요청(`POST /auction-items/{id}/bids`)에
 `Idempotency-Key` 헤더(권장, 문자열)로 중복 입찰을 방지하는 설계가 있다. 아직
 "초안" 단계이고 실제로 구현되지는 않았다.
 
