@@ -21,7 +21,7 @@
 
 ### Entity
 
-- **정적 팩토리와 mutator는 DTO를 통째로 받습니다.** `SellerProfile.from(User, SellerProfileCreateRequestDto)`처럼 request DTO 하나를 받아 내부에서 이름 기반으로 매핑합니다. 같은 타입(특히 `String`) 파라미터 여러 개로 풀어서 넘기지 않습니다 — Builder를 쓰는 이유(같은 타입 파라미터 순서 실수를 컴파일러가 못 잡는 문제)가 그대로 남기 때문입니다
+- **정적 팩토리와 mutator는 DTO 단위로 받습니다.** `SellerProfile.from(User, SellerProfileCreateRequestDto)`처럼 request DTO 하나를 받아 내부에서 이름 기반으로 매핑합니다. 같은 타입(특히 `String`) 파라미터 여러 개로 풀어서 넘기지 않습니다 — Builder를 쓰는 이유(같은 타입 파라미터 순서 실수를 컴파일러가 못 잡는 문제)가 그대로 남기 때문입니다
 - `BaseEntity`가 `created_at`, `updated_at`, `deleted_at`을 갖습니다
 
 ### 검증

@@ -69,7 +69,7 @@ backend/perf/
 
 `docker-compose.perf-prod.yml`을 씁니다. 배포 앱에 측정용 손잡이를 넣으려면 GitHub Actions의 Repository variables를 바꾸고 재배포합니다 ([환경 분리와 환경 변수](Infra-환경-분리와-환경-변수)).
 
-> ⚠️ **서버에서 손으로 `.env`를 고치지 마세요.** CD가 `.env`를 append가 아니라 새로 쓰기 때문에 다음 배포에 지워지고, 그러면 재는 도중에 조건이 조용히 바뀝니다.
+> ⚠️ **서버에서 손으로 `.env`를 고치지 마세요.** CD가 `.env`를 append가 아니라 새로 쓰기 때문에 다음 배포에 지워지고, 그러면 측정 중 조건이 달라집니다.
 
 ---
 

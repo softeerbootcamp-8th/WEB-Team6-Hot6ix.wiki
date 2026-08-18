@@ -30,7 +30,7 @@
 - 다만 팀 전원이 객체 참조만 써 봐서 **어떤 경우에 id 참조가 유리한지 설계 단계에서 가를 수 없었습니다.** 일단 객체 참조로 가고 문제가 생기면 리팩터링하기로 했습니다 ([데일리 스크럼 — 2026.07.27](스크럼-2026-07-27))
 - **전부 `FetchType.LAZY`이고 OSIV는 껐습니다.** 컨트롤러가 DTO만 반환하고 트랜잭션이 서비스에서 끝나므로 OSIV로 얻을 것이 없습니다
 
-실제로 그 단점을 밟았습니다. **입찰이 물품 행 락을 쥔 채로 지연 로딩을 하고 있어서** 두 번에 걸쳐 락 앞으로 옮겼습니다. → [물품 행 락 병목](Performance-물품-행-락-병목)
+실제로 이 문제를 겪었습니다. **입찰이 물품 행 락을 쥔 채로 지연 로딩을 하고 있어서** 두 번에 걸쳐 락 앞으로 옮겼습니다. → [물품 행 락 병목](Performance-물품-행-락-병목)
 
 **상속이 두 갈래입니다.** 소프트 삭제가 필요한 엔티티만 `BaseEntity`를 상속합니다.
 
@@ -43,9 +43,9 @@
 
 ## 주의할 점
 
-**상품의 상태는 컬럼이 아닙니다.** `products`에 상태 컬럼이 없고, `ProductListingStatus`(`UNREGISTERED`, `READY`, `IN_PROGRESS`, `ENDED`)를 **편성된 경매물품에서 파생해서** 계산합니다(`ProductRepositoryCustom.findListingStatus`). 상품 화면의 상태가 이상하면 상품 행이 아니라 그 상품을 물고 있는 `auction_items`를 봐야 합니다.
+**상품의 상태는 컬럼이 아닙니다.** `products`에 상태 컬럼이 없고, `ProductListingStatus`(`UNREGISTERED`, `READY`, `IN_PROGRESS`, `ENDED`)를 **편성된 경매물품에서 파생해서** 계산합니다(`ProductRepositoryCustom.findListingStatus`). 상품 화면의 상태가 이상하면 상품 행이 아니라 그 상품을 참조하는 `auction_items`를 봐야 합니다.
 
-**`leader_user_id`는 캐시가 아니라 판정에 쓰는 값입니다.** 최고 입찰자를 `bids`에서 매번 집계하지 않고 물품 행에 들고 있습니다. 입찰 판정이 Redis로 옮겨간 뒤에도 같은 값을 Redis 물품 Hash가 들고 있어서, 둘이 갈라지면 DB를 기준으로 되살립니다. → [Redis ↔ MySQL 정합성](Redis-MySQL-정합성)
+**`leader_user_id`는 캐시가 아니라 판정에 쓰는 값입니다.** 최고 입찰자를 `bids`에서 매번 집계하지 않고 물품 행에 들고 있습니다. 입찰 판정이 Redis로 옮겨간 뒤에도 같은 값을 Redis 물품 Hash가 들고 있어서, 두 값이 불일치하면 DB를 기준으로 복구합니다. → [Redis ↔ MySQL 정합성](Redis-MySQL-정합성)
 
 **다른 도메인 엔티티를 조회해 연관관계에 붙일 때는 `deleted_at IS NULL`을 함께 걸어야 합니다.** 단순 `findById`로 찾으면 탈퇴한 회원의 행도 걸립니다.
 

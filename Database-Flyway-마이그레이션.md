@@ -6,7 +6,7 @@
 
 ## 왜 도입했나
 
-**`ddl-auto`가 `create`여서 앱이 뜰 때마다 DB를 지우고 다시 만들고 있었습니다.** 재배포나 EC2 재부팅 한 번이면 시연 데이터가 전부 날아갔습니다.
+**`ddl-auto`가 `create`여서 애플리케이션이 시작될 때마다 DB를 초기화하고 있었습니다.** 재배포하거나 EC2를 재부팅하면 시연 데이터가 모두 삭제됐습니다.
 
 이슈 #49로 한 번 잡혔다가 **생성 3분 뒤에 닫혔고 코드에는 흔적이 없었습니다.** 8월 4일 전수조사에서 다시 드러나 이슈 #96으로 실제 도입했습니다. ([주간회의 08.04](주간회의-2026-08-04))
 
@@ -61,7 +61,7 @@ spring:
 
 ## 의존성
 
-Boot 4는 자동설정까지 모듈이라 `flyway-core`만 넣으면 Flyway가 아예 안 돕니다. 그리고 Flyway 10부터 DB별 지원이 갈려서 `flyway-mysql`이 없으면 MySQL을 못 알아봅니다.
+Boot 4는 자동 설정도 별도 모듈로 제공하므로 `flyway-core`만 추가하면 Flyway가 자동 구성되지 않습니다. Flyway 10부터는 DB별 지원 모듈도 분리되어 `flyway-mysql`이 없으면 MySQL을 지원하지 않습니다.
 
 ```gradle
 implementation 'org.springframework.boot:spring-boot-starter-flyway'

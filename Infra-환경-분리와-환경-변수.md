@@ -37,7 +37,7 @@
 
 개발 포트 8080과 프론트 5173은 IntelliJ 실행 버튼이 기본으로 쓰는 값이라 그대로 뒀습니다. **겹치면 안 되는 건 부하 측정 환경 쪽이라 그쪽만 18xxx 대역으로 떨어뜨렸습니다.**
 
-그리고 `server.port`를 base(`application.yaml`)가 아니라 `application-local.yaml`에 둔 이유는, 배포 compose가 `8080:8080`으로 매핑하고 있어서 base를 바꾸면 **운영이 조용히 깨지기** 때문입니다.
+그리고 `server.port`를 base(`application.yaml`)가 아니라 `application-local.yaml`에 둔 이유는, 배포 compose가 `8080:8080`으로 매핑하고 있어서 base를 바꾸면 **운영 포트 매핑이 달라지기** 때문입니다.
 
 ## 주요 환경 변수
 
@@ -53,7 +53,7 @@
 | 키 | 기본값 | 비고 |
 | --- | --- | --- |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | `localhost`, `6379`, 빈 값 | |
-| `REDIS_COMMAND_TIMEOUT` | `5000` | 기본값 60s면 연결 하나가 멈춰도 커맨드마다 60초씩 물고 있습니다 (#299) |
+| `REDIS_COMMAND_TIMEOUT` | `5000` | 기본값 60s면 연결 하나가 멈춰도 명령마다 최대 60초 대기합니다 (#299) |
 | `REDIS_SSL_ENABLED` | `false` | 운영만 `true` |
 
 ### 스케줄러와 마감
@@ -107,7 +107,7 @@
 | 키 | 기본값 | 비고 |
 | --- | --- | --- |
 | `LOG_LEVEL`, `APP_LOG_LEVEL` | `info` | |
-| `LOKI_URL` | 빈 값 | **URL을 안 주면 appender가 아예 안 켜집니다.** 그리고 측정 EC2에 Loki를 먼저 띄운 뒤에 넣습니다. 안 뜬 주소로 보내기 시작하면 앱이 기동에 실패할 수 있습니다 |
+| `LOKI_URL` | 빈 값 | **값이 없으면 appender가 활성화되지 않습니다.** 측정 EC2에서 Loki가 준비된 뒤 URL을 설정합니다. 연결할 수 없는 주소를 설정하면 애플리케이션 기동이 실패할 수 있습니다 |
 | `SLACK_WEBHOOK_URL` | 빈 값 | |
 | `SLACK_ALERT_COOLDOWN_SECONDS` | `60` | |
 | `ACTUATOR_EXPOSURE` | — | 노출할 actuator 엔드포인트 |

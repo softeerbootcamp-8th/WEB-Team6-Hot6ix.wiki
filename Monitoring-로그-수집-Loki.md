@@ -22,10 +22,10 @@ implementation 'com.github.loki4j:loki-logback-appender:2.0.0'
 
 | 조건 | 동작 |
 | --- | --- |
-| `LOKI_URL`이 비어 있음 | **appender가 아예 안 켜집니다.** 지금과 동작이 같습니다 |
+| `LOKI_URL`이 비어 있음 | **appender가 활성화되지 않습니다.** 지금과 동작이 같습니다 |
 | `LOKI_URL` + `SPRING_PROFILES_ACTIVE`에 `loki` | 로그가 나갑니다 |
 
-> **둘 다 채워야 로그가 나갑니다.** 그리고 측정 EC2에 Loki를 먼저 띄운 뒤에 넣습니다. **안 뜬 주소로 보내기 시작하면 앱이 기동에 실패할 수 있습니다.**
+> **두 값을 모두 설정해야 로그가 전송됩니다.** 측정 EC2에서 Loki가 준비된 뒤 URL을 설정합니다. **연결할 수 없는 주소를 설정하면 애플리케이션 기동이 실패할 수 있습니다.**
 
 ## 로그 레벨
 
@@ -68,7 +68,7 @@ logging:
 | `host` | `${HOSTNAME}` (컨테이너 호스트명). 인스턴스를 늘리면 이 값으로 갈립니다 |
 | `level` | 로그 레벨 |
 
-**`traceId`는 라벨이 아닙니다.** 값마다 시계열이 새로 생겨서 Loki가 감당하지 못합니다. 대신 loki4j의 기본 `structuredMetadata`가 `*=%mdc`라 **MDC 값이 통째로 실려 나가고**, 본문 패턴에도 `[%mdc{traceId:-}]`로 들어갑니다.
+**`traceId`는 라벨이 아닙니다.** 값마다 시계열이 새로 생겨서 Loki가 감당하지 못합니다. 대신 loki4j의 기본 `structuredMetadata`가 `*=%mdc`라 **MDC 값 전체가 포함되고**, 본문 패턴에도 `[%mdc{traceId:-}]`로 들어갑니다.
 
 > **라벨은 줄바꿈으로 나눕니다. 쉼표가 아닙니다.** loki4j 2.0의 기본 `pairSeparator`가 `regex:\n|\r`라, 한 줄에 쉼표로 이어 쓰면 기동할 때 예외가 나고 앱이 뜨지 않습니다. 들여쓰기도 키에 섞이므로 왼쪽에 붙여 씁니다.
 

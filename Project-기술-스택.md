@@ -23,7 +23,7 @@
 | 스택 | 용도 |
 | --- | --- |
 | MySQL 8.4 (RDS) | Source of Truth. 경매·입찰·낙찰 기록 |
-| Redis | 실시간 상태 원장, 세션, 마감 예약 지연 큐, Rate Limiting, 결과 조회 캐시 ([장](Redis-도입-배경)) |
+| Redis | 실시간 판정 기준 저장소, 세션, 마감 예약 지연 큐, Rate Limiting, 결과 조회 캐시 ([장](Redis-도입-배경)) |
 
 ## Frontend
 

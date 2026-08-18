@@ -15,14 +15,14 @@
 | `auction_participants` | `(auction_room_id, user_id)` UNIQUE | 중복 입장 방지, 약관 동의 확인 | V1 |
 | `bids` | `(auction_item_id, amount)` UNIQUE | 같은 금액 중복 입찰 차단 | V1 |
 | `bids` | `idx_bids_item_bidder_amount` | 리더보드와 내 순위 조회 | V1 |
-| `deal_candidates` | `idx_dc_auction_status_rank` | 낙찰 후보를 순위대로 훑기 (#313) | V2 |
+| `deal_candidates` | `idx_dc_auction_status_rank` | 낙찰 후보를 순위대로 조회 (#313) | V2 |
 | `auction_items` | `(status, end_at)` | 마감 예약 재동기화 (#335) | V4 |
 
 ## `auction_items(status, end_at)` — 왜 넣었나
 
 마이그레이션 V4 주석 그대로입니다.
 
-> `AuctionRecoveryRunner`가 10초마다(#327) 도는데 `status`에 인덱스가 없어서 표 전체를 훑고 있었다. **진행 중 물품은 항상 몇 건뿐인데 끝난 물품(SOLD, FAILED)은 지우지 않아 계속 쌓이므로, 몇 건 찾자고 읽는 행이 표와 함께 계속 늘어나는 구조**였다.
+> `AuctionRecoveryRunner`가 10초마다(#327) 도는데 `status`에 인덱스가 없어서 테이블 전체를 스캔하고 있었다. **진행 중 물품은 항상 몇 건뿐인데 끝난 물품(SOLD, FAILED)은 지우지 않아 계속 쌓이므로, 몇 건 찾자고 읽는 행이 표와 함께 계속 늘어나는 구조**였다.
 >
 > `end_at`을 두 번째 열로 둔 것은 같은 조회의 `order by end_at`까지 받아내기 위해서다. 인덱스를 `status` 하나로만 만들면 진행 중 물품을 찾은 뒤 정렬을 따로 하게 된다.
 
@@ -62,7 +62,7 @@
 
 ## 남은 것
 
-**FK 인덱스가 이미 덮고 있는 것부터 갈라 둡니다.** MySQL이 외래키마다 인덱스를 자동으로 만들기 때문에, 아래 셋 중 둘은 단일 컬럼 조회라면 이미 인덱스를 탑니다.
+**FK 인덱스가 이미 포함하는 경우를 먼저 구분합니다.** MySQL이 외래키마다 인덱스를 자동으로 만들기 때문에, 아래 셋 중 둘은 단일 컬럼 조회라면 이미 인덱스를 탑니다.
 
 | 조회 경로 | 지금 있는 것 | 아직 모르는 것 |
 | --- | --- | --- |

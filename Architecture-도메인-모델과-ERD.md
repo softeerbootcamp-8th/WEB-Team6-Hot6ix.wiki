@@ -43,7 +43,7 @@ users ──1:1── seller_profiles ──1:N── products
 
 그래서 **경매마다 값이 달라지는 것(시작가, 입찰 단위, 현재가, 마감 시각, 상태)은 전부 `auction_items`에 두고, 상품에는 바뀌지 않는 정보만** 남겼습니다. 상품 화면에 보이는 상태(`UNREGISTERED`, `READY`, `IN_PROGRESS`, `ENDED`)도 컬럼이 아니라 편성된 경매물품에서 파생해서 계산합니다. → [경매방과 경매물품](Database-경매방과-경매물품)
 
-**방과 물품은 수명이 다릅니다.** 방은 `BEFORE → OPEN → CLOSED`이고 물품은 `READY → IN_PROGRESS → SOLD / FAILED`입니다. 방을 닫으려면 진행 중인 물품이 없어야 하고(4012), 그래서 **물품 하나가 `IN_PROGRESS`로 굳으면 방도 못 닫힙니다.** → [상태와 전이 규칙](실시간-경매-상태와-전이-규칙)
+**방과 물품은 수명이 다릅니다.** 방은 `BEFORE → OPEN → CLOSED`이고 물품은 `READY → IN_PROGRESS → SOLD / FAILED`입니다. 방을 닫으려면 진행 중인 물품이 없어야 하므로(4012), **물품 하나라도 `IN_PROGRESS`에 머물면 방을 종료할 수 없습니다.** → [상태와 전이 규칙](실시간-경매-상태와-전이-규칙)
 
 ## 주의할 점
 

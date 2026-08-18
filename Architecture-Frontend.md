@@ -60,7 +60,7 @@ S3에 정적 파일을 올리고 CloudFront로 서빙합니다. 라우트별 코
 | 문서 | 내용 |
 | --- | --- |
 | `SCREENS.md` | 어느 URL이 어느 화면인지, 로그인 상태 바꾸는 법 |
-| `UI-RULES.md` | 공용 부품, 레이아웃 불변식, 이미 밟은 지뢰 목록 |
+| `UI-RULES.md` | 공용 부품, 레이아웃 불변식, 기존 주의 사항 |
 | `API-INTEGRATION.md` | 목업에서 API로 전환하는 순서, 로딩·에러 처리 |
 | `CONVENTIONS.md` | 코드 작성 규칙 |
 | `DEVELOPMENT.md` | 폴더 구조와 새 파일 두는 위치 |
