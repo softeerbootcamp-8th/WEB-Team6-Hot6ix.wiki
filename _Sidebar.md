@@ -58,7 +58,7 @@
 
 **🔐 인증과 권한**
 
-- [세션 vs JWT](Auth-세션-vs-JWT)
+- [세션 vs JWT](세션-vs-JWT)
 - [Redis Session 전환](Auth-Redis-Session-전환)
 - [권한과 게스트 접근](Auth-권한과-게스트-접근)
 
