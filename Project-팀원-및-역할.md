@@ -4,7 +4,7 @@
 
 | 이름 | GitHub | 주요 담당 |
 | --- | --- | --- |
-| 기승민 | [@KiSeungMin](https://github.com/KiSeungMin) | 팀장, 경매 생명주기·마감 스케줄링, 부하 측정·JVM GC, Flyway, Figma·프론트 기반 |
+| 기승민 | [@KiSeungMin](https://github.com/KiSeungMin) | 팀장, 경매 생명주기·마감 스케줄링, DB·락 병목 분석, 부하 측정·JVM GC, Figma·프론트 기반 |
 | 김원기 | [@cylin0201](https://github.com/cylin0201) | 도메인 이벤트, 낙찰·거래, 결과 화면, AWS 배포, Redis 운영 |
 | 정우재 | [@Woojae-Jeong](https://github.com/Woojae-Jeong) | CI/CD, 회원·Redis Session, 인증 화면, SSE 집계·성능 측정 |
 | 최서지 | [@choiseoji](https://github.com/choiseoji) | 공통 계약, 회원·인증, SSE 연결·복구·멀티 인스턴스 대응 |
@@ -16,16 +16,17 @@
 
 ### 기승민
 
-판매자가 경매방을 만들고 물품을 마감하는 흐름을 맡았습니다. 기능을 붙이는 데서 끝내지 않고, 서버가 재시작되거나 여러 대가 됐을 때도 마감이 한 번만 실행되는지, 측정한 숫자를 믿어도 되는지까지 직접 재보며 구조를 바꿨습니다.
+판매자가 경매방을 만들고 물품을 마감하는 흐름을 맡았습니다. 운영 조건이 붙으면서 확인할 것도 늘었습니다. 예약이 서버 메모리에만 있어도 되는지, 입찰이 몰릴 때 커넥션과 행 락 중 어디에서 기다리는지, 측정 환경 자체가 먼저 막히지는 않는지를 하나씩 확인했습니다.
 
 #### 기술적으로 깊게 다룬 문제
 
 | 기술 문제 | 직접 확인한 것 | 결정 |
 | --- | --- | --- |
 | **JVM 마감 예약은 재시작·다중 인스턴스에서 어떻게 깨지는가** | 로컬 2인스턴스에서 물품 12개가 모두 중복 마감됐고, 예약을 가진 서버를 끄면 마감이 사라졌습니다 | Redis ZSET 지연 큐 + 원자적 claim + visibility timeout + DB 재동기화 ([문서](실시간-경매-마감-예약과-스케줄링), [#306](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/306), [#317](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/317)) |
+| **행 락 안에 어디까지 남길 것인가** | 락 대기·보유 시간과 커넥션 획득 시간을 나눠 쟀습니다. 조회 두 개를 락 밖으로 옮긴 뒤 비커밋 구간은 6.6ms에서 3.1ms로 줄었지만, 전체 락 시간은 편차가 커 개선됐다고 단정하지 않았습니다 | 판매자·상품명·연장 설정처럼 바뀌지 않는 값은 락 전에 읽고, 현재가·상태·마감 시각만 락 안에서 확인 ([행 락 병목](Performance-물품-행-락-병목), [커넥션 풀](Performance-DB-커넥션-풀), [#247](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/247)) |
+| **마감 재동기화 조회는 데이터가 커져도 버티는가** | 100만 건과 입찰 부하를 함께 둔 조건에서 6.4초, 1,000,003건 읽기를 재현했습니다 | 같은 측정 쌍에서 `(status, end_at)` 인덱스로 7.6ms·2건 읽기까지 줄이고, Soft Close의 `end_at` 갱신 비용도 따로 측정 ([인덱스 설계](Database-인덱스-설계), [#350](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/350)) |
 | **성능 측정값을 믿어도 되는가** | 부하 발생기 선병목, 프록시·앱 병목 혼합, 재시작·설정 미반영·멱등키 누락을 따로 재현했습니다 | k6·Prometheus·Grafana·SSE 클라이언트의 조건과 결과 형식을 고정 ([전략](Performance-부하-테스트-전략), [환경](Infra-측정용-환경), [#245](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/245)) |
 | **Full GC 20.8초는 어디서 생겼는가** | SSE 400개를 60분 유지해 누수를 기각하고, `vmstat`·cgroup·13.8시간 Tenured 추적으로 원인과 계산을 다시 확인했습니다 | 호스트 스왑과 Full GC의 관계를 확인하고 70%·50% 장시간 비교 조건을 정리 ([상세](Performance-JVM-메모리-GC), [사고 기록](TS-Full-GC-멈춤), [Discussion #394](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/discussions/394)) |
-| **스키마 자동화를 언제 멈출 것인가** | 엔티티 변경이 잦은 동안 `create`를 한시적으로 쓰고, EC2 배포 뒤 실제 운영 스키마가 안정된 시점을 확인했습니다 | 운영 스키마 baseline + Flyway + `validate` + Testcontainers CI 검증 ([문서](Database-Flyway-마이그레이션), [#25](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/25), [#267](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/267)) |
 
 #### 함께 맡은 구현 범위
 
