@@ -14,9 +14,6 @@ VPC `10.0.0.0/16`(`vpc-02a9e225dae385d5a`, ap-northeast-2) 안에 서브넷 3개
 라우팅 테이블 3개(`upbid-rt-public`, `upbid-rt-private`, `rtb-0386ae5998f0f0be0`)가 있고,
 인터넷 게이트웨이(`upbid-igw`)는 `upbid-rt-public`에만 연결됩니다.
 
-**RDS는 Multi-AZ가 꺼져 있어 `ap-northeast-2c` 단일 AZ로 돕니다.** 백업 보존 기간은 7일입니다.
-장애 시 그 AZ가 죽으면 DB가 같이 죽습니다.
-
 ## 배스천 = NAT + Nginx + SSH 프록시
 
 퍼블릭 서브넷에 배스천 EC2 한 대만 있고, 이 한 대가 세 역할을 겸합니다.
@@ -48,5 +45,9 @@ flowchart LR
   B -.egress.-> I
 ```
 
+## 주의할 점
+
+- **RDS는 Multi-AZ가 꺼져 있어 `ap-northeast-2c` 단일 AZ로 돕니다.** 백업 보존 기간은 7일입니다.
+  장애 시 그 AZ가 죽으면 DB가 같이 죽습니다.
 
 [← 위키 홈으로](Home)
