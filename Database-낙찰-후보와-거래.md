@@ -129,6 +129,55 @@ DealRightAssigned 발행 (1순위에게)
 
 `award`는 `REQUIRES_NEW`라 마감 트랜잭션과 커넥션·트랜잭션이 분리되어 있고, 격리 수준은 `READ_COMMITTED`입니다.
 
+### 왜 READ COMMITTED인가
+
+`award`가 `READ_COMMITTED`를 쓰는 이유는 정확성이 아니라 **락 크기**입니다. 후보를 만드는 `INSERT ... SELECT`가 REPEATABLE READ(MySQL 기본값)에서 읽는 쪽 테이블(`bids`, `users`)에 공유 넥스트키 락을 걸기 때문입니다. 이 락은 입찰자 수에 비례해 늘고 커밋까지 유지되며, 경매와 무관한 회원의 프로필 수정·신규 가입까지 대기시킵니다.
+
+**`INSERT ... SELECT`는 MVCC의 예외입니다.** 평범한 `SELECT`라면 REPEATABLE READ에서 스냅샷으로 처리되어 락이 전혀 없습니다. 그러나 쓰기 문장에 포함된 `SELECT`는 다릅니다 — 바이너리 로그 복제 순서를 보장해야 하므로, 읽은 행이 트랜잭션 도중 바뀌지 않도록 InnoDB가 읽는 행 전부에 공유 넥스트키 락(레코드 + 갭)을 겁니다. `FOR SHARE`를 명시적으로 쓴 것과 같은 효과입니다.
+
+**실측(mysql:8.4.9, 입찰 5건 기준)** — 트랜잭션 도중 `performance_schema.data_locks`:
+
+| 격리 수준 | `bids` | `users` | `deal_candidates` |
+| --- | --- | --- | --- |
+| REPEATABLE READ | RECORD S × 6 | RECORD S × 6 | TABLE IX만 |
+| READ COMMITTED | 0 | 0 | TABLE IX만 |
+
+`users`는 PRIMARY 키 위에 잠깁니다. 이 물품에 입찰한 회원 전원의 행이 통째로 잠기고, supremum 갭 락 때문에 **아직 존재하지 않는 회원까지** 범위에 들어갑니다. 입찰자 수에 비례해서도 늘어납니다.
+
+| 입찰자 수 | `bids` 레코드 락 | `users` 레코드 락 |
+| --- | --- | --- |
+| 5 | 6 | 6 |
+| 20 | 26 | 21 |
+| 50 | 71 | 50 |
+
+**실제로 무엇이 막히는가** — `award` 트랜잭션을 열어둔 채 다른 세션에서 시도한 결과입니다.
+
+| 다른 세션의 작업 | REPEATABLE READ | READ COMMITTED |
+| --- | --- | --- |
+| 입찰자 3번의 프로필 수정 | 차단 | 통과 |
+| 신규 회원 가입 (`INSERT INTO users`) | 차단 | 통과 |
+| 다른 물품에 새 입찰 | 통과 | 통과 |
+
+두 번째 줄이 결정적입니다. **경매와 아무 상관 없는 신규 가입이 낙찰 후보 생성 때문에 막힙니다.** `users` PRIMARY의 supremum 갭 락이 "가장 큰 user_id보다 큰 모든 값"을 덮기 때문이고, auto_increment PK라 신규 가입은 항상 그 갭에 떨어집니다. 마감은 경매방 단위로 몰아서 일어나고 마감 직후가 사람이 가장 많이 붙어 있는 순간이라, 하필 그 구간에서 회원 테이블 전역에 공유 락이 깔리는 셈입니다.
+
+**격리 수준을 낮춰도 안전한 이유**는 멱등성과 순위 정합성을 지키는 장치가 격리 수준이 아니기 때문입니다.
+
+- **멱등성은 물품 행의 배타 락이 지킵니다.** `findByIdForUpdate`가 먼저 X 락을 잡으므로 같은 물품에 대한 `award`는 무조건 한 줄로 직렬화됩니다. 락은 격리 수준과 무관하게 동작합니다.
+- **REPEATABLE READ였어도 멱등 검사는 어차피 최신 값을 봤습니다.** InnoDB의 읽기 뷰는 트랜잭션 시작이 아니라 첫 일반 조회 시점에 고정됩니다. `award`의 첫 문장은 잠금 읽기(`FOR UPDATE`)이므로, 락을 기다리는 동안 앞 트랜잭션이 커밋한 내용이 읽기 뷰에 그대로 반영됩니다. 즉 REPEATABLE READ는 정확성 면에서 문제가 없었고, 순수하게 락 비용만 물리고 있었습니다.
+- **순위 산정은 단일 문장 안에서 끝납니다.** `INSERT ... SELECT` 한 문장이므로 문장 내부의 읽기 일관성은 격리 수준과 무관하게 보장됩니다.
+- **마감 자체는 이미 커밋됐습니다.** `DealCandidateAwardListener`가 `AFTER_COMMIT`으로 호출하고 `award`는 `REQUIRES_NEW`입니다. 물품 상태는 이미 확정된 `SOLD`라, 진행 중 상태를 읽고 판단하는 경합이 없습니다.
+
+> `AuctionItemService.start`도 같은 `REQUIRES_NEW`/`READ_COMMITTED`를 쓰지만 이유가 반대입니다. `start`는 REPEATABLE READ가 **오답을 냈던** 경우입니다 — 첫 일반 조회(판매자 프로필)가 락보다 먼저 실행돼 읽기 뷰가 고정되면서, 락을 기다리는 동안 커밋된 진행 중 물품을 못 봐 시작 개수 제한이 조용히 뚫렸습니다. `award`는 REPEATABLE READ가 정답은 냈지만 **과도하게 잠갔던** 경우입니다. 같은 애노테이션을 보고 같은 이유라고 넘겨짚지 않아야 합니다.
+
+**다른 방법으로는 왜 안 되는가**
+
+- **상위 N명만 후보로 제한:** 안 됩니다. `ROW_NUMBER()`로 순위를 매기려면 `LIMIT`을 걸어도 입찰 전체를 스캔해야 하고, 락은 스캔한 행에 걸립니다.
+- **`users` 조인 제거:** 안 됩니다. 탈퇴 회원을 순위 산정 전에 걸러야 순위 번호에 구멍이 안 생깁니다. 삽입 후 삭제하면 순위가 어긋납니다.
+- **애플리케이션에서 읽고 조립:** 왕복이 입찰자 수만큼 늘고 부분 삽입 상태가 생깁니다.
+- **`deal_candidates`에 유니크 제약:** 멱등성을 락 대신 제약으로 옮기는 것은 가능하지만(#49), 원천 테이블 읽기 락과는 무관한 문제입니다. 제약을 걸어도 `bids`·`users` 락은 그대로 남습니다.
+
+`DealCandidateServiceIsolationTest`가 이 결정의 회귀 방어선입니다. 애노테이션이 아니라 `DataSourceUtils`로 실제 JDBC 커넥션의 격리 수준을 트랜잭션 안에서 읽어 검증합니다 — Spring이 격리 수준을 커넥션에 반영하지 못하는 구성이면 애노테이션만 봐서는 통과 여부를 알 수 없기 때문입니다. 바깥 트랜잭션이 REPEATABLE READ 그대로인지도 함께 확인해서 `REQUIRES_NEW`가 격리 수준을 전역으로 흘리지 않는다는 것까지 검증합니다.
+
 ### 후보 생성 쿼리
 
 ```sql
@@ -493,6 +542,10 @@ MySQL Testcontainers 기반 Repository 테스트와 서비스·컨트롤러 테�
 ### 연락처를 목록 API에 싣지 않는다
 
 `GET /api/v1/deals`와 `GET /api/v1/auction-rooms/{roomId}/deals`에는 연락처가 없습니다. 방 전체를 훑는 목록이라 물품 수만큼 개인정보를 들고 다니게 되기 때문입니다. 판매자가 실제로 연락할 때는 그 물품의 후보 조회로 들어옵니다.
+
+### READ COMMITTED의 `INSERT ... SELECT`는 ROW 포맷 binlog를 요구한다
+
+READ COMMITTED에서 쓰기 문장에 포함된 `SELECT`(`insertCandidatesFromBids`)는 `binlog_format=ROW`를 요구합니다. MySQL 8.x 기본값이 ROW이고 Testcontainers 기본 설정도 그렇지만, 운영 DB(RDS 파라미터 그룹)에서 `STATEMENT`나 `MIXED`로 바뀌면 이 쿼리가 런타임 에러로 실패합니다. **코드나 설정에 이 의존성을 고정하는 장치는 지금 없습니다** — RDS 파라미터 그룹을 만질 때 확인이 필요합니다.
 
 ## 코드 위치
 
