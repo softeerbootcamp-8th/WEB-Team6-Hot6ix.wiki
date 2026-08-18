@@ -53,7 +53,7 @@
 | <img width="96" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" /> | <img width="96" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" /> | <img width="96" src="https://github.com/user-attachments/assets/2895de91-b51d-4a7a-afcb-ff57f09a7f30" /> | <img width="96" src="https://github.com/user-attachments/assets/c00b45ee-9954-4f84-8120-c44b0544dbbd" /> | <img width="96" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> |
 | :---: | :---: | :---: | :---: | :---: |
 | [기승민](https://github.com/KiSeungMin) | [김원기](https://github.com/cylin0201) | [정우재](https://github.com/Woojae-Jeong) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) |
-| 팀장<br/>경매방과 물품 생명주기 | 도메인 이벤트와 낙찰<br/>AWS 인프라 | 회원과 세션<br/>SSE 실시간 통신 | 회원과 인증<br/>SSE 실시간 통신 | 입찰과 리더보드<br/>입찰 동시성 |
+| 팀장 · 경매 생명주기<br/>Figma·프론트 기반<br/>성능 측정 환경 | 이벤트·낙찰·거래<br/>결과 화면<br/>AWS 배포·Redis 운영 | CI/CD · 회원·세션<br/>인증 화면<br/>SSE 집계·성능 측정 | 공통 계약 · 회원·인증<br/>SSE 연결·복구<br/>멀티 인스턴스 전파 | 입찰·리더보드<br/>이미지 업로드<br/>Redis Stream·상태 동기화 |
 
 ---
 
