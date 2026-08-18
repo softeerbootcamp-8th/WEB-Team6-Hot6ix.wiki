@@ -35,6 +35,8 @@
 
 ## 서비스 이용 흐름
 
+![UpBid 핵심 Flow](https://github.com/user-attachments/assets/3ebce61e-d68b-44c9-85aa-13a2544f7af3)
+
 ### 판매자
 
 | 01 준비 | 02 공유 | 03 진행 | 04 결과 |

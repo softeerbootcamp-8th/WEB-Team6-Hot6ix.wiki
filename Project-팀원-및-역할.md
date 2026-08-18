@@ -16,11 +16,14 @@
 
 ### 기승민
 
-- Figma 와이어프레임과 디자인 초안을 만들고, 이를 바탕으로 전체 화면·라우팅과 공통 프론트 작업 기반을 잡았습니다. ([#63](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/63))
-- 판매자 프로필, 상품, 경매방부터 물품 시작·Soft Close·마감·재시작 복구까지 판매 흐름 전반을 구현했습니다. ([#16](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/16), [#47](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/47), [#204](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/204), [#306](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/306))
-- k6, Prometheus, Grafana, SSE 부하 클라이언트를 묶은 성능 측정 환경을 구성하고, 운영과 가까운 시나리오와 지표를 계속 보완했습니다. ([#245](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/245), [#269](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/269), [#348](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/348))
-- Testcontainers 기반 테스트 격리와 Flyway 마이그레이션을 도입하고, 실행 환경을 분리했습니다. ([#25](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/25), [#30](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/30), [#267](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/267))
-- 운영 로그와 Grafana 조회, Slack 오류 알림을 연결하고 README와 개발 환경 문서를 정리했습니다. ([#357](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/357), [#376](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/376))
+판매자가 경매방을 만들고 물품을 마감하는 흐름을 끝까지 맡았습니다. 작업은 화면 구성에서 시작해 도메인 구현, 재시작·다중 인스턴스 대비, 배포 환경 측정으로 이어졌습니다.
+
+- **서비스 흐름과 화면 기반**: 링크·QR로 참여하는 핵심 Flow와 Figma 와이어프레임·디자인 초안을 만들고, 전체 화면·라우팅·공통 프론트 기반을 잡았습니다. ([주요 기능](Project-주요-기능), [#63](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/63))
+- **판매 흐름 구현**: 판매자 프로필·상품·경매방을 백엔드와 화면에 연결하고, 물품 시작부터 방 종료까지의 상태 전이를 구현했습니다. ([#16](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/16), [#47](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/47), [#121](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/121), [#157](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/157))
+- **마감 공정성**: 마감 직전 입찰에서 도착 시각과 락 획득 시각을 나눠 판정하고, Soft Close·마감 임박 알림·판매자 마감 앞당기기를 연결했습니다. ([Soft Close](실시간-경매-Soft-Close-자동-연장), [#204](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/204), [#221](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/221), [#239](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/239))
+- **재시작과 확장 대비**: JVM 메모리에 있던 마감 예약이 서버 재시작과 다중 인스턴스에서 유실·중복되는 상황을 로컬 2인스턴스로 재현하고, Redis ZSET 지연 큐로 옮겼습니다. ([마감 예약과 스케줄링](실시간-경매-마감-예약과-스케줄링), [#306](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/306), [#317](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/317))
+- **측정과 운영**: k6·Prometheus·Grafana·SSE 부하 클라이언트를 묶어 다섯 명이 같은 조건으로 재는 환경을 만들었습니다. 로컬과 배포의 병목을 비교하고 OOM·Full GC까지 추적한 뒤, Grafana·Loki·Slack 알림으로 이었습니다. ([부하 테스트 전략](Performance-부하-테스트-전략), [최종 성능 결과](Performance-최종-결과), [#245](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/245), [#269](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/269), [#357](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/357))
+- **개발 안전망**: Testcontainers로 테스트 DB를 격리하고, 초기 스키마가 안정된 뒤 Flyway와 `ddl-auto: validate`로 전환했습니다. ([테스트 전략](Dev-테스트-전략), [Flyway](Database-Flyway-마이그레이션), [#25](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/25), [#267](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/267))
 
 ### 김원기
 
