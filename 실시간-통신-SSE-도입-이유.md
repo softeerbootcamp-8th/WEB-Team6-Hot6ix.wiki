@@ -1,4 +1,4 @@
-# SSE + HTTP POST vs WebSocket
+# SSE 도입 이유 — HTTP POST + SSE와 WebSocket 비교
 
 ## 1. 배경
 

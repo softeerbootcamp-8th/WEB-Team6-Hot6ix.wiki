@@ -3,6 +3,21 @@
 > Redis에 모든 데이터를 같은 형태로 저장하지 않았습니다.
 > 변경 가능한 현재 상태, 참여 여부, 실행 시각이 있는 예약과 재처리가 필요한 이벤트는 서로 요구사항이 달라 각각 다른 자료구조를 선택했습니다.
 
+> **이 문서의 책임:** Hash·Set·Sorted Set·Stream을 선택한 기준과 수명주기만 설명합니다. Lua 판정 순서는 [Redis Lua 기반 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰), Stream 장애 처리는 [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화)에서 다룹니다.
+>
+> **대표 구현:** [PR #337 — Redis Lua와 Stream 기반 입찰 처리 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337) · [PR #306 — Redis ZSET 마감 예약](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/306)
+
+## 목차
+
+- [문서 범위와 전체 구성](#문서-범위)
+- [Hash 선택](#물품-상태에-hash를-선택한-이유)
+- [Set과 참여자 데이터](#참여자에-set을-선택한-이유)
+- [requestId 결과와 Stream](#requestid-결과에-hash를-선택한-이유)
+- [Sorted Set 기반 예약](#마감-예약에-sorted-set을-선택한-이유)
+- [원자성·Cluster 제약·생명주기](#자료구조별-원자성-경계)
+- [선택 결과와 검증](#선택-결과)
+- [고정 코드 링크](#코드-위치)
+
 ## 문서 범위
 
 이 문서는 경매 입찰과 마감 경로에서 사용하는 Redis 자료구조를 다룹니다.
@@ -744,19 +759,21 @@ Cluster를 도입하려면 다음 내용을 함께 재설계해야 합니다.
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| 경매 Redis Key 생성 | `domain/auction/store/AuctionRedisKeys.java` |
-| Redis 구조 접근 | `domain/auction/store/AuctionRedisStore.java` |
-| 물품·참여자 Seed | `backend/src/main/resources/lua/seed-auction.lua` |
-| 참여자 추가 | `backend/src/main/resources/lua/add-auction-participant.lua` |
-| 입찰 판정 | `backend/src/main/resources/lua/bid.lua` |
-| 마감 판정 | `backend/src/main/resources/lua/close-auction.lua` |
-| Stream 격리 | `backend/src/main/resources/lua/quarantine-bid-stream.lua` |
-| Stream Consumer | `domain/bid/stream/BidStreamConsumer.java` |
-| Stream 격리 저장소 | `domain/bid/stream/BidStreamQuarantineStore.java` |
-| Sorted Set 지연 큐 | `global/redis/RedisDelayQueue.java` |
-| 마감 ZSET 설정 | `domain/auction/config/AuctionSchedulingConfig.java` |
+| 경매 Redis Key 생성 | [`domain/auction/store/AuctionRedisKeys.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisKeys.java) |
+| Redis 구조 접근 | [`domain/auction/store/AuctionRedisStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisStore.java) |
+| 물품·참여자 Seed | [`backend/src/main/resources/lua/seed-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/seed-auction.lua) |
+| 참여자 추가 | [`backend/src/main/resources/lua/add-auction-participant.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/add-auction-participant.lua) |
+| 입찰 판정 | [`backend/src/main/resources/lua/bid.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/bid.lua) |
+| 마감 판정 | [`backend/src/main/resources/lua/close-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/close-auction.lua) |
+| Stream 격리 | [`backend/src/main/resources/lua/quarantine-bid-stream.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/quarantine-bid-stream.lua) |
+| Stream Consumer | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
+| Stream 격리 저장소 | [`domain/bid/stream/BidStreamQuarantineStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamQuarantineStore.java) |
+| Sorted Set 지연 큐 | [`global/redis/RedisDelayQueue.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/redis/RedisDelayQueue.java) |
+| 마감 ZSET 설정 | [`domain/auction/config/AuctionSchedulingConfig.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/config/AuctionSchedulingConfig.java) |
 
 ## 관련 문서
 

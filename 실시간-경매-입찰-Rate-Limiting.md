@@ -229,19 +229,21 @@ TTL을 `capacity / refill_rate`로 계산하므로 0이면 이 식이 성립하�
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 무엇 | 파일 |
 | --- | --- |
-| 인터페이스 | `domain/bid/ratelimit/BidRateLimiter.java` |
-| 구현 | `domain/bid/ratelimit/RedisTokenBucketBidRateLimiter.java` |
-| 설정 | `domain/bid/ratelimit/BidRateLimitProperties.java` |
-| 적용 지점 | `domain/bid/interceptor/BidRateLimitInterceptor.java` |
-| 인터셉터 등록 | `global/config/WebMvcConfig.java` |
-| Lua 스크립트 | `backend/src/main/resources/lua/token_bucket.lua` |
-| 전용 Redis 클라이언트 | `global/redis/RateLimiterRedisClient.java` |
-| 전용 연결 설정 | `global/redis/RateLimiterRedisProperties.java` |
-| 에러 코드 | `domain/bid/exception/BidErrorType.java` |
-| SMS 발송 제한 | `domain/auth/service/SmsVerificationService.java` |
-| Slack 알림 쿨다운 | `global/alert/SlackRateLimiter.java` |
+| 인터페이스 | [`domain/bid/ratelimit/BidRateLimiter.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/ratelimit/BidRateLimiter.java) |
+| 구현 | [`domain/bid/ratelimit/RedisTokenBucketBidRateLimiter.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/ratelimit/RedisTokenBucketBidRateLimiter.java) |
+| 설정 | [`domain/bid/ratelimit/BidRateLimitProperties.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/ratelimit/BidRateLimitProperties.java) |
+| 적용 지점 | [`domain/bid/interceptor/BidRateLimitInterceptor.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/interceptor/BidRateLimitInterceptor.java) |
+| 인터셉터 등록 | [`global/config/WebMvcConfig.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/config/WebMvcConfig.java) |
+| Lua 스크립트 | [`backend/src/main/resources/lua/token_bucket.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/token_bucket.lua) |
+| 전용 Redis 클라이언트 | [`global/redis/RateLimiterRedisClient.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/redis/RateLimiterRedisClient.java) |
+| 전용 연결 설정 | [`global/redis/RateLimiterRedisProperties.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/redis/RateLimiterRedisProperties.java) |
+| 에러 코드 | [`domain/bid/exception/BidErrorType.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/exception/BidErrorType.java) |
+| SMS 발송 제한 | [`domain/auth/service/SmsVerificationService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auth/service/SmsVerificationService.java) |
+| Slack 알림 쿨다운 | [`global/alert/SlackRateLimiter.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/alert/SlackRateLimiter.java) |
 
 ## 관련 문서
 

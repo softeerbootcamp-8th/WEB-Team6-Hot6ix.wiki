@@ -3,6 +3,21 @@
 > `bids`는 Redis에서 승인된 입찰의 영속 이력입니다.
 > 진행 중인 경매의 실시간 판정 원본은 Redis이지만, 경매 종료 후 결과 조회와 낙찰 후보 계산에는 MySQL의 입찰 이력을 사용합니다.
 
+> **이 문서의 책임:** `bids` 스키마·제약·조회와 MySQL에서 지켜야 할 불변식을 설명합니다. Redis 승인 과정과 전달 실패 처리는 [Lua 입찰](실시간-경매-Redis-Lua-원자적-입찰)·[Stream 영속화](실시간-경매-Redis-Stream-입찰-영속화) 문서에서 다룹니다.
+>
+> **대표 구현:** [PR #46 — 입찰 등록 API](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/46) · [PR #337 — Redis Lua·Stream 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337)
+
+## 목차
+
+- [저장 모델과 테이블 구조](#개요)
+- [승인 입찰과 requestId](#승인된-입찰만-저장한다)
+- [중복·금액 제약](#requestid-중복-처리)
+- [입찰 이력과 현재가](#입찰-이력과-현재가의-관계)
+- [리더보드와 조회](#리더보드-조회)
+- [낙찰 후보·마이그레이션·테스트](#낙찰-후보-생성)
+- [주의 사항](#주의할-점)
+- [고정 코드 링크](#코드-위치)
+
 ## 개요
 
 입찰 시스템에서는 다음 두 종류의 상태를 구분합니다.
@@ -607,15 +622,17 @@ UNIQUE 위반은 마지막 방어선입니다. 정상적인 입찰 경쟁은 Red
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| Bid 엔티티 | `domain/bid/entity/Bid.java` |
-| Bid Repository | `domain/bid/repository/BidRepository.java` |
-| 리더보드 Projection | `domain/bid/repository/TopBidderProjection.java` |
-| Stream DB 반영 | `domain/bid/service/BidStreamPersistenceService.java` |
-| 기본 스키마 | `backend/src/main/resources/db/migration/V1__baseline_schema.sql` |
-| requestId 마이그레이션 | `backend/src/main/resources/db/migration/V3__add_bid_request_id.sql` |
-| Repository 테스트 | `domain/bid/repository/BidRepositoryTest.java` |
+| Bid 엔티티 | [`domain/bid/entity/Bid.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/entity/Bid.java) |
+| Bid Repository | [`domain/bid/repository/BidRepository.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/repository/BidRepository.java) |
+| 리더보드 Projection | [`domain/bid/repository/TopBidderProjection.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/repository/TopBidderProjection.java) |
+| Stream DB 반영 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
+| 기본 스키마 | [`backend/src/main/resources/db/migration/V1__baseline_schema.sql`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/db/migration/V1__baseline_schema.sql) |
+| requestId 마이그레이션 | [`backend/src/main/resources/db/migration/V3__add_bid_request_id.sql`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/db/migration/V3__add_bid_request_id.sql) |
+| Repository 테스트 | [`domain/bid/repository/BidRepositoryTest.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/test/java/com/hot6ix/upbid/domain/bid/repository/BidRepositoryTest.java) |
 
 ## 관련 문서
 

@@ -3,6 +3,21 @@
 > Redis는 단순히 MySQL보다 빠르다는 이유로 도입하지 않았습니다.
 > 비관적 락 구조의 정합성을 유지하면서, Hot Item 입찰 경쟁이 DB 커넥션 풀까지 전파되는 문제를 실제로 측정한 뒤 Redis Lua와 Stream으로 책임을 분리했습니다.
 
+> **이 문서의 책임:** 측정한 병목, 검토한 대안과 Redis 채택 결론을 설명합니다. 자료구조·Lua·Stream·정합성의 세부 동작은 각 전문 문서로 분리합니다.
+>
+> **대표 구현:** [PR #337 — Redis Lua와 Stream 기반 입찰 처리 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337)
+
+## 목차
+
+- [MySQL 비관적 락 기준선](#출발점-mysql-비관적-락)
+- [측정 결과와 병목 재정의](#측정부터-시작한-이유)
+- [대안 비교와 최종 선택](#검토한-대안)
+- [Redis Lua·Stream을 선택한 이유](#왜-redis-lua인가)
+- [단계별 판정 원본](#단계별-source-of-truth)
+- [장애 정책과 안전장치](#redis-장애-시-db로-우회하지-않는-이유)
+- [검증·측정 원칙·도입 비용](#현재까지-검증한-것)
+- [최종 결정](#최종-결정)
+
 ## 출발점: MySQL 비관적 락
 
 초기 입찰 구조에서는 MySQL의 `SELECT ... FOR UPDATE`를 사용했습니다.
@@ -266,80 +281,15 @@ MySQL에서 현재가 조회·검증·저장
 
 ## 왜 Redis Lua인가
 
-Redis의 `HGET`과 `HSET`은 각각 원자적이지만 여러 명령으로 구성된 입찰 판정 전체는 원자적이지 않습니다.
+개별 Redis 명령만 원자적으로 실행해서는 현재가 조회부터 Soft Close·이벤트 생성까지의 사이에 다른 요청이 끼어드는 것을 막을 수 없습니다. Lua를 선택해 검증과 상태 변경을 한 번의 Redis 실행으로 묶고, Redis를 진행 중 경매의 판정 주체로 만들었습니다.
 
-```text
-현재가 조회
-→ 마감 확인
-→ 참여자 확인
-→ 입찰 단위 확인
-→ 최고가 갱신
-→ Soft Close
-→ 영속화 이벤트 생성
-```
-
-이 작업 사이에 다른 요청이 끼어들면 Redis를 사용해도 Lost Update가 발생할 수 있습니다.
-
-Lua를 사용하면 검증과 상태 변경을 하나의 Redis 실행으로 묶을 수 있습니다.
-
-```text
-Lua 실행 시작
-  ↓
-물품 상태 조회
-  ↓
-입찰 규칙 검증
-  ↓
-현재가·최고 입찰자 갱신
-  ↓
-Soft Close 적용
-  ↓
-Stream 이벤트 생성
-  ↓
-승인 결과 저장
-  ↓
-Lua 실행 종료
-```
-
-다른 Redis 명령은 Lua 실행 중간에 끼어들 수 없습니다.
-
-따라서 Redis가 단순한 분산 락 저장소가 아니라 경매 진행 중 입찰 판정 주체가 됩니다.
+검증 순서, requestId 처리와 원자성이 끝나는 지점은 [Redis Lua 기반 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰)에만 정리합니다.
 
 ## 왜 Redis Stream인가
 
-Lua에서 입찰을 승인한 뒤 같은 HTTP 요청에서 MySQL까지 동기 저장하면 다음 흐름이 됩니다.
+승인 뒤 MySQL에 동기 저장하면 응답이 다시 DB 커넥션과 커밋을 기다리고, Lua 성공과 DB 호출 사이에 프로세스가 종료되면 전달 근거도 사라집니다. 그래서 Lua가 상태 변경과 `XADD`를 함께 끝낸 뒤 응답하고, Consumer가 MySQL을 비동기로 따라가게 했습니다.
 
-```text
-Redis Lua 승인
-  ↓
-DB 커넥션 획득
-  ↓
-Bid INSERT
-  ↓
-AuctionItem UPDATE
-  ↓
-MySQL COMMIT
-  ↓
-사용자 응답
-```
-
-거절 요청의 DB 진입은 막을 수 있지만 승인 응답은 여전히 MySQL 커밋에 종속됩니다.
-
-또한 Lua 성공과 MySQL 호출 사이에서 애플리케이션이 종료되면 승인된 입찰 이력이 유실될 수 있습니다.
-
-이를 해결하기 위해 Lua 안에서 상태 변경과 `XADD`를 함께 수행합니다.
-
-```text
-Redis Lua
-  ├─ 물품 Hash 갱신
-  ├─ 승인 결과 Hash 저장
-  └─ Stream에 BID_ACCEPTED XADD
-         ↓
-사용자 성공 응답
-         ↓
-Consumer가 MySQL 비동기 반영
-```
-
-비동기는 DB 저장을 제거하는 구조가 아닙니다. MySQL 트랜잭션을 사용자 요청 경로 밖으로 옮기는 구조입니다.
+비동기는 DB 저장을 제거하지 않고 사용자 요청 경로 밖으로 옮깁니다. Pending 우선 처리, ACK와 격리 규칙은 [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화)에만 정리합니다.
 
 ## 단계별 Source of Truth
 
@@ -355,57 +305,7 @@ Redis 도입 과정에서 가장 중요한 결정은 Redis와 MySQL 중 하나�
 | 마감 전환 | Redis 상태와 최종 스냅샷 | Stream을 거쳐 MySQL |
 | 마감 반영 완료 후 | MySQL | MySQL |
 
-### 시작 전: DB-FIRST
-
-물품 시작은 MySQL 트랜잭션으로 먼저 확정합니다.
-
-```text
-MySQL 물품 시작 COMMIT
-  ↓
-참여자 Set과 닉네임 Hash 준비
-  ↓
-Redis Item Hash 공개
-```
-
-Redis Seed가 완료된 물품만 입찰을 받습니다.
-
-### 진행 중: Redis-FIRST
-
-경매 진행 중 다음 상태는 Redis를 기준으로 판정합니다.
-
-- 물품 진행 상태
-- 현재가
-- 최고 입찰자
-- 마감 시각
-- Soft Close 누적 연장
-- 참여자
-- 승인된 requestId 결과
-
-MySQL이 Redis보다 늦더라도 진행 중 입찰 판정을 MySQL로 되돌리지 않습니다.
-
-### 마감 전환: Redis 스냅샷
-
-입찰과 마감 판정을 모두 Redis 상태를 기준으로 처리합니다.
-
-마감 이벤트에는 다음 최종 상태를 담습니다.
-
-- 현재가
-- 최고 입찰자
-- 최종 마감 시각
-- 누적 연장 시간
-- 마감 판정 시각
-
-Consumer는 선행 입찰과 마감 이벤트를 Stream 순서대로 MySQL에 반영합니다.
-
-### 마감 반영 후: DB-FIRST
-
-비동기 입찰과 마감 이벤트가 MySQL에 모두 반영되면 이후 결과 조회와 거래 처리는 MySQL을 기준으로 합니다.
-
-- 전체 입찰 이력
-- 최종 낙찰 결과
-- 낙찰 후보
-- 거래 상태
-- 종료된 경매 조회
+이 표는 도입 결정을 이해하기 위한 요약입니다. 성공 응답의 의미, 마감 전환 조건과 장애 시점별 결과는 [Redis와 MySQL 사이의 정합성](Redis-MySQL-정합성)에만 정리합니다.
 
 ## Redis를 캐시로만 보지 않은 이유
 
@@ -536,60 +436,28 @@ DB 커밋 후 ACK 전에 앱이 종료되면 같은 이벤트가 재전달되지
 
 ## 현재 구현 구조
 
-```text
-[시작]
-MySQL COMMIT
-  ↓
-seed-auction.lua
-  ├─ 참여자 Set
-  ├─ 닉네임 Hash
-  └─ Item Hash
-
-[입찰]
-BidService
-  ↓
-bid.lua
-  ├─ 상태·마감·참여·금액 검증
-  ├─ 현재가·최고 입찰자 갱신
-  ├─ Soft Close
-  ├─ requestId 결과 저장
-  └─ BID_ACCEPTED XADD
-  ↓
-HTTP 응답
-
-[영속화]
-BidStreamConsumer
-  ↓
-BidStreamPersistenceService
-  ├─ Bid INSERT
-  ├─ AuctionItem 조회 상태 갱신
-  └─ DomainEvent 발행
-  ↓
-COMMIT
-  ↓
-XACK → XDEL
-
-[마감]
-close-auction.lua
-  ├─ Redis 상태 전이
-  └─ ITEM_CLOSING XADD
-  ↓
-Stream 순서대로 MySQL 최종 반영
-```
+| 구간 | 핵심 책임 | 상세 문서 |
+| --- | --- | --- |
+| 시작 | MySQL 커밋 뒤 Redis Seed | [Redis Seed와 복구](Redis-Seed와-복구) |
+| 입찰 | Lua가 판정·상태 변경·이벤트 생성을 원자 실행 | [Redis Lua 기반 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰) |
+| 영속화 | Stream Consumer가 MySQL 반영 뒤 ACK | [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화) |
+| 마감 이후 | MySQL을 최종 조회·거래 원본으로 전환 | [Redis와 MySQL 사이의 정합성](Redis-MySQL-정합성) |
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| Redis 물품 준비·Lua 실행 | `domain/auction/store/AuctionRedisStore.java` |
-| 물품·참여자 Seed | `backend/src/main/resources/lua/seed-auction.lua` |
-| 입찰 원자 판정 | `backend/src/main/resources/lua/bid.lua` |
-| 마감 상태 전이 | `backend/src/main/resources/lua/close-auction.lua` |
-| 입찰 서비스 | `domain/bid/service/BidService.java` |
-| Stream Consumer | `domain/bid/stream/BidStreamConsumer.java` |
-| MySQL 영속화 | `domain/bid/service/BidStreamPersistenceService.java` |
-| 실패 격리 | `domain/bid/stream/BidStreamQuarantineStore.java` |
-| Stream 계측 | `domain/bid/stream/BidStreamMetrics.java` |
+| Redis 물품 준비·Lua 실행 | [`domain/auction/store/AuctionRedisStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisStore.java) |
+| 물품·참여자 Seed | [`backend/src/main/resources/lua/seed-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/seed-auction.lua) |
+| 입찰 원자 판정 | [`backend/src/main/resources/lua/bid.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/bid.lua) |
+| 마감 상태 전이 | [`backend/src/main/resources/lua/close-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/close-auction.lua) |
+| 입찰 서비스 | [`domain/bid/service/BidService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidService.java) |
+| Stream Consumer | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
+| MySQL 영속화 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
+| 실패 격리 | [`domain/bid/stream/BidStreamQuarantineStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamQuarantineStore.java) |
+| Stream 계측 | [`domain/bid/stream/BidStreamMetrics.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamMetrics.java) |
 
 ## 현재까지 검증한 것
 

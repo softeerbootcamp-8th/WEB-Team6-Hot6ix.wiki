@@ -3,6 +3,19 @@
 > `deal_candidates`는 **마감 시점에 확정한 낙찰 후보 스냅샷**입니다.
 > 경매가 끝난 뒤의 거래는 이 테이블 하나로 굴러갑니다. 거래가 깨지면 차순위에게 권한이 넘어가는데, 그 이전을 **UPDATE로 하지 않고 상태와 순위에서 계산**하는 것이 이 설계의 핵심입니다.
 
+> **대표 구현:** [PR #43 — 낙찰자 선정과 거래 상태 변경](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/43) · [PR #257 — 낙찰 후보 생성 복구](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/257)
+
+## 목차
+
+- [경매 결과와 거래 결과](#개요)
+- [테이블 구조와 엔티티 관계](#테이블-구조)
+- [후보 생성과 멱등성](#후보는-언제-만들어지나)
+- [현재 권한자 계산](#현재-낙찰-권한자는-저장하지-않는다)
+- [상태 전이와 이벤트](#상태-전이)
+- [조회·복구·계측](#조회-경로)
+- [테스트와 주의 사항](#테스트)
+- [고정 코드 링크](#코드-위치)
+
 ## 개요
 
 경매 결과와 거래 결과는 다릅니다.
@@ -551,22 +564,24 @@ READ COMMITTED에서 쓰기 문장에 포함된 `SELECT`(`insertCandidatesFromBi
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| 후보 엔티티 | `domain/deal/entity/DealCandidate.java` |
-| DB 상태 / 화면 상태 | `domain/deal/entity/DealCandidateStatus.java`, `DealStatus.java` |
-| 물품 단위 거래 결과 | `domain/deal/entity/DealItemStatus.java` |
-| 거래 진행 계산 | `domain/deal/entity/DealProgress.java` |
-| 후보 생성·성사·실패 | `domain/deal/service/DealCandidateService.java` |
-| 거래 내역·방별 현황 | `domain/deal/service/DealService.java` |
-| 후보 Repository | `domain/deal/repository/DealCandidateRepository.java` |
-| 거래 내역 Repository | `domain/deal/repository/DealRepository.java` |
-| 마감 이벤트 수신 | `domain/deal/listener/DealCandidateAwardListener.java` |
-| 후보 생성 복구 | `domain/deal/recovery/DealAwardRecoveryRunner.java` |
-| 계측 | `domain/deal/service/DealMetrics.java` |
-| 에러 코드 | `domain/deal/exception/DealErrorType.java` |
-| 기본 스키마 | `backend/src/main/resources/db/migration/V1__baseline_schema.sql` |
-| 후보 인덱스 | `backend/src/main/resources/db/migration/V2__add_notified_at_and_deal_candidate_rank_index.sql` |
+| 후보 엔티티 | [`domain/deal/entity/DealCandidate.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/entity/DealCandidate.java) |
+| DB 상태 / 화면 상태 | [`domain/deal/entity/DealCandidateStatus.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/entity/DealCandidateStatus.java), [`DealStatus.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/entity/DealStatus.java) |
+| 물품 단위 거래 결과 | [`domain/deal/entity/DealItemStatus.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/entity/DealItemStatus.java) |
+| 거래 진행 계산 | [`domain/deal/entity/DealProgress.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/entity/DealProgress.java) |
+| 후보 생성·성사·실패 | [`domain/deal/service/DealCandidateService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/service/DealCandidateService.java) |
+| 거래 내역·방별 현황 | [`domain/deal/service/DealService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/service/DealService.java) |
+| 후보 Repository | [`domain/deal/repository/DealCandidateRepository.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/repository/DealCandidateRepository.java) |
+| 거래 내역 Repository | [`domain/deal/repository/DealRepository.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/repository/DealRepository.java) |
+| 마감 이벤트 수신 | [`domain/deal/listener/DealCandidateAwardListener.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/listener/DealCandidateAwardListener.java) |
+| 후보 생성 복구 | [`domain/deal/recovery/DealAwardRecoveryRunner.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/recovery/DealAwardRecoveryRunner.java) |
+| 계측 | [`domain/deal/service/DealMetrics.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/service/DealMetrics.java) |
+| 에러 코드 | [`domain/deal/exception/DealErrorType.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/deal/exception/DealErrorType.java) |
+| 기본 스키마 | [`backend/src/main/resources/db/migration/V1__baseline_schema.sql`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/db/migration/V1__baseline_schema.sql) |
+| 후보 인덱스 | [`backend/src/main/resources/db/migration/V2__add_notified_at_and_deal_candidate_rank_index.sql`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/db/migration/V2__add_notified_at_and_deal_candidate_rank_index.sql) |
 
 ## 관련 문서
 

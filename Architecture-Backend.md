@@ -1,4 +1,4 @@
-# Backend Architecture
+# 백엔드 아키텍처
 
 ## 패키지 구조
 

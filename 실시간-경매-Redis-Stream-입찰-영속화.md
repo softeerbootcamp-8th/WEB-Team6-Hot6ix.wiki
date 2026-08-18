@@ -3,6 +3,21 @@
 > Redis Lua가 승인한 입찰은 사용자 응답과 분리해 Redis Stream으로 MySQL에 전달합니다.
 > Stream은 Redis와 MySQL을 하나의 트랜잭션으로 만들지는 않지만, 이벤트 유실 방지와 재전달을 통해 최종 반영 경로를 제공합니다.
 
+> **이 문서의 책임:** Stream 이벤트의 소비·재처리·ACK·격리 규칙을 설명합니다. 자료구조 선택은 [Redis 자료구조 선택](Redis-자료구조-선택), 저장소 사이의 정합성 모델은 [Redis와 MySQL 사이의 정합성](Redis-MySQL-정합성)에서 다룹니다.
+>
+> **대표 구현:** [PR #337 — Redis Lua와 Stream 기반 입찰 처리 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337) · [PR #352 — Stream 재처리 안전장치](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/352)
+
+## 목차
+
+- [배경과 전체 흐름](#배경)
+- [Stream 이벤트와 Consumer Group](#stream-이벤트)
+- [Pending 우선 처리와 MySQL 반영](#pending을-먼저-처리하는-이유)
+- [ACK·재처리·멱등 저장](#ack와-delete-순서)
+- [격리와 Head-of-Line Blocking](#격리-stream)
+- [처리량·관측·검증](#처리량과-backlog)
+- [보장 범위와 남은 과제](#보장하는-것과-보장하지-않는-것)
+- [고정 코드 링크](#코드-위치)
+
 ## 배경
 
 Redis Lua 도입 후 진행 중인 경매의 판정 원본은 Redis가 됐습니다.
@@ -809,18 +824,20 @@ quarantine 증가
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| Consumer Group 초기화 | `domain/bid/config/BidStreamConfig.java` |
-| 운영 설정 | `domain/bid/config/BidStreamProperties.java` |
-| Stream 이벤트 계약 | `domain/bid/stream/BidStreamEvent.java` |
-| Stream 소비·ACK·재처리 | `domain/bid/stream/BidStreamConsumer.java` |
-| MySQL 트랜잭션 반영 | `domain/bid/service/BidStreamPersistenceService.java` |
-| 실패 분류 | `domain/bid/stream/BidStreamFailureClassifier.java` |
-| 격리 저장 | `domain/bid/stream/BidStreamQuarantineStore.java` |
-| 격리 Lua | `backend/src/main/resources/lua/quarantine-bid-stream.lua` |
-| Stream 계측 | `domain/bid/stream/BidStreamMetrics.java` |
-| 파이프라인 통합 테스트 | `domain/bid/stream/BidPipelineIntegrationTest.java` |
+| Consumer Group 초기화 | [`domain/bid/config/BidStreamConfig.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/config/BidStreamConfig.java) |
+| 운영 설정 | [`domain/bid/config/BidStreamProperties.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/config/BidStreamProperties.java) |
+| Stream 이벤트 계약 | [`domain/bid/stream/BidStreamEvent.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamEvent.java) |
+| Stream 소비·ACK·재처리 | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
+| MySQL 트랜잭션 반영 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
+| 실패 분류 | [`domain/bid/stream/BidStreamFailureClassifier.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamFailureClassifier.java) |
+| 격리 저장 | [`domain/bid/stream/BidStreamQuarantineStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamQuarantineStore.java) |
+| 격리 Lua | [`backend/src/main/resources/lua/quarantine-bid-stream.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/quarantine-bid-stream.lua) |
+| Stream 계측 | [`domain/bid/stream/BidStreamMetrics.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamMetrics.java) |
+| 파이프라인 통합 테스트 | [`domain/bid/stream/BidPipelineIntegrationTest.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/test/java/com/hot6ix/upbid/domain/bid/stream/BidPipelineIntegrationTest.java) |
 
 ## 관련 문서
 

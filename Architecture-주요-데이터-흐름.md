@@ -103,15 +103,17 @@ Redis 장애 때 MySQL로 자동 우회하지 않습니다. Consumer backlog가 
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 위치 |
 | --- | --- |
-| 입찰 요청과 Redis-first SSE | `domain/bid/service/BidService.java` |
-| 진행 중 상태의 실시간 SSE | `domain/auction/realtime/AuctionRealtimeSsePublisher.java` |
-| Lua 입찰 판정 | `resources/lua/bid.lua` |
-| Lua 마감 판정 | `resources/lua/close-auction.lua` |
-| Stream 소비 | `domain/bid/stream/BidStreamConsumer.java` |
-| MySQL 반영 | `domain/bid/service/BidStreamPersistenceService.java` |
-| 커밋 후 SSE 구분 | `global/event/listener/DomainEventSseListener.java` |
+| 입찰 요청과 Redis-first SSE | [`domain/bid/service/BidService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidService.java) |
+| 진행 중 상태의 실시간 SSE | [`domain/auction/realtime/AuctionRealtimeSsePublisher.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/realtime/AuctionRealtimeSsePublisher.java) |
+| Lua 입찰 판정 | [`resources/lua/bid.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/bid.lua) |
+| Lua 마감 판정 | [`resources/lua/close-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/close-auction.lua) |
+| Stream 소비 | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
+| MySQL 반영 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
+| 커밋 후 SSE 구분 | [`global/event/listener/DomainEventSseListener.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/event/listener/DomainEventSseListener.java) |
 
 ## 현재 보장하지 않는 것
 

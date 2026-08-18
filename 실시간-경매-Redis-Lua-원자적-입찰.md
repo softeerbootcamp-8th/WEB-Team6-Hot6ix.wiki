@@ -3,6 +3,21 @@
 > 진행 중인 경매에서는 Redis를 입찰 판정 원본으로 사용합니다.
 > `bid.lua`는 입찰 검증, 최고가 갱신, Soft Close, 멱등 결과 저장과 MySQL 영속화 이벤트 생성을 하나의 Redis 실행으로 처리합니다.
 
+> **이 문서의 책임:** 한 입찰이 Lua 안에서 어떤 순서로 검증·변경되고 어디까지 원자적인지 설명합니다. Stream의 소비와 장애 복구는 [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화)에서 다룹니다.
+>
+> **대표 구현:** [PR #337 — Redis Lua와 Stream 기반 입찰 처리 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337)
+
+## 목차
+
+- [배경과 대안 비교](#배경)
+- [판정 원본과 Redis 자료구조](#판정-원본)
+- [입력과 판정 순서](#lua-입력)
+- [승인 시 원자적 변경](#승인-시-원자적으로-변경되는-값)
+- [requestId·Redis 시각·Soft Close](#requestid-멱등성)
+- [반환값과 원자성의 한계](#애플리케이션-반환값)
+- [검증과 남은 과제](#검증한-항목)
+- [고정 코드 링크](#코드-위치)
+
 ## 배경
 
 기존 비관적 락은 MySQL 정합성을 보장했지만, 동일 물품에 입찰이 집중되면 행 락을 기다리는 요청들이 DB 커넥션을 점유했습니다.
@@ -469,14 +484,16 @@ Lua가 실행되는 동안 Redis는 다른 명령을 처리할 수 없습니다.
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| 입찰 Lua | `backend/src/main/resources/lua/bid.lua` |
-| Lua 실행과 결과 변환 | `domain/auction/store/AuctionRedisStore.java` |
-| 승인·거절 결과 계약 | `domain/bid/store/RedisBidDecision.java` |
-| 입찰 애플리케이션 서비스 | `domain/bid/service/BidService.java` |
-| Redis 통합 테스트 | `domain/bid/store/RedisBidLuaIntegrationTest.java` |
-| 전체 영속화 파이프라인 테스트 | `domain/bid/stream/BidPipelineIntegrationTest.java` |
+| 입찰 Lua | [`backend/src/main/resources/lua/bid.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/bid.lua) |
+| Lua 실행과 결과 변환 | [`domain/auction/store/AuctionRedisStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisStore.java) |
+| 승인·거절 결과 계약 | [`domain/bid/store/RedisBidDecision.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/store/RedisBidDecision.java) |
+| 입찰 애플리케이션 서비스 | [`domain/bid/service/BidService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidService.java) |
+| Redis 통합 테스트 | [`domain/bid/store/RedisBidLuaIntegrationTest.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/test/java/com/hot6ix/upbid/domain/bid/store/RedisBidLuaIntegrationTest.java) |
+| 전체 영속화 파이프라인 테스트 | [`domain/bid/stream/BidPipelineIntegrationTest.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/test/java/com/hot6ix/upbid/domain/bid/stream/BidPipelineIntegrationTest.java) |
 
 ## 검증한 항목
 

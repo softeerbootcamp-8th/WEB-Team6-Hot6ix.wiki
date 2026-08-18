@@ -3,6 +3,21 @@
 > Redis와 MySQL을 하나의 트랜잭션으로 묶지는 않습니다.
 > 경매 진행 중에는 Redis를 판정 원본으로 사용하고, Redis가 확정한 사건을 Stream으로 MySQL에 전달한 뒤 마감 커밋이 완료되면 MySQL을 최종 원본으로 전환합니다.
 
+> **이 문서의 책임:** 두 저장소 사이의 성공 의미·실패 시점·멱등성·판정 원본 전환을 설명합니다. Redis 자료구조 자체와 Consumer 구현 세부는 각각의 전문 문서로 넘깁니다.
+>
+> **대표 구현:** [PR #337 — Redis Lua와 Stream 기반 입찰 처리 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337) · [PR #352 — Stream 재처리 안전장치](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/352)
+
+## 목차
+
+- [정합성 모델과 성공 응답의 의미](#정합성-모델)
+- [Lua 원자성·requestId·전달 과정](#lua가-묶는-원자성-경계)
+- [커밋·ACK 장애와 단조 갱신](#mysql-커밋과-ack-사이의-장애)
+- [판정 원본 전환과 Fail-Stop](#판정-원본이-mysql로-전환되는-시점)
+- [내구성·복구·Consumer 지연](#redis-내구성과-정합성은-다른-문제다)
+- [SSE 정합성과 관측 지표](#sse-정합성과-저장-정합성은-구분한다)
+- [보장 범위와 남은 과제](#현재-보장하는-것)
+- [고정 코드 링크](#코드-위치)
+
 ## 정합성 모델
 
 현재 구조는 Redis와 MySQL의 강한 일관성을 보장하는 분산 트랜잭션이 아닙니다.
@@ -576,20 +591,22 @@ Redis 입찰 승인
 
 ## 코드 위치
 
+> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
+
 | 역할 | 코드 |
 | --- | --- |
-| 입찰 판정과 Stream 생성 | `backend/src/main/resources/lua/bid.lua` |
-| 마감 판정과 Stream 생성 | `backend/src/main/resources/lua/close-auction.lua` |
-| Redis 입찰 호출 | `domain/auction/store/AuctionRedisStore.java` |
-| 입찰 API 흐름 | `domain/bid/service/BidService.java` |
-| Stream 이벤트 계약 | `domain/bid/stream/BidStreamEvent.java` |
-| Stream Consumer | `domain/bid/stream/BidStreamConsumer.java` |
-| MySQL 멱등 반영 | `domain/bid/service/BidStreamPersistenceService.java` |
-| 실패 분류 | `domain/bid/stream/BidStreamFailureClassifier.java` |
-| 격리 저장 | `domain/bid/stream/BidStreamQuarantineStore.java` |
-| Bid requestId 제약 | `domain/bid/entity/Bid.java` |
-| 물품 단조 갱신 | `domain/auction/entity/AuctionItem.java` |
-| Seed 복구 | `domain/auction/store/AuctionRedisSeedRecoveryRunner.java` |
+| 입찰 판정과 Stream 생성 | [`backend/src/main/resources/lua/bid.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/bid.lua) |
+| 마감 판정과 Stream 생성 | [`backend/src/main/resources/lua/close-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/close-auction.lua) |
+| Redis 입찰 호출 | [`domain/auction/store/AuctionRedisStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisStore.java) |
+| 입찰 API 흐름 | [`domain/bid/service/BidService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidService.java) |
+| Stream 이벤트 계약 | [`domain/bid/stream/BidStreamEvent.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamEvent.java) |
+| Stream Consumer | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
+| MySQL 멱등 반영 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
+| 실패 분류 | [`domain/bid/stream/BidStreamFailureClassifier.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamFailureClassifier.java) |
+| 격리 저장 | [`domain/bid/stream/BidStreamQuarantineStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamQuarantineStore.java) |
+| Bid requestId 제약 | [`domain/bid/entity/Bid.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/entity/Bid.java) |
+| 물품 단조 갱신 | [`domain/auction/entity/AuctionItem.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/entity/AuctionItem.java) |
+| Seed 복구 | [`domain/auction/store/AuctionRedisSeedRecoveryRunner.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisSeedRecoveryRunner.java) |
 
 ## 관련 문서
 

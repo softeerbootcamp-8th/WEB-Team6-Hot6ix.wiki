@@ -11,7 +11,7 @@
 | Spring Data JPA | — | JDBC Template은 대규모 배치에 SQL을 직접 쓰기 위한 것이고, 우리는 영속성 컨텍스트를 활용해 빠르게 개발하는 편이 낫다고 봤습니다. JPA도 낙관적·비관적 락을 지원해 동시성 제어가 충분합니다 ([데일리 스크럼 — 2026.07.27](스크럼-2026-07-27)) |
 | QueryDSL (openfeign fork) | 7.x | 타입 안전한 동적 쿼리. 빌드 설정 변경이라 브랜치가 벌어지기 전에 먼저 넣었습니다 |
 | Flyway (+ flyway-mysql) | — | 초기에는 잦은 엔티티 변경을 `ddl-auto: create`로 반영했고, 스키마가 안정된 뒤 변경 이력과 운영 데이터를 보존하기 위해 전환했습니다 ([Flyway 마이그레이션](Database-Flyway-마이그레이션)) |
-| Spring Session Data Redis | — | 인메모리 `HttpSession`으로는 서버가 2대가 되면 로그인이 요청마다 풀립니다 ([Redis Session 전환](인메모리-세션-‐--Redis-세션으로-전환)) |
+| Spring Session Data Redis | — | 인메모리 `HttpSession`으로는 서버가 2대가 되면 로그인이 요청마다 풀립니다 ([Redis Session 전환](Auth-Redis-Session-전환)) |
 | ShedLock | — | 스케줄러가 여러 인스턴스에서 중복 실행되는 것을 막습니다 ([분산 락 — ShedLock](Redis-분산-락-ShedLock)) |
 | springdoc-openapi | 3.0.2 | `{도메인}Api` 인터페이스에 어노테이션을 몰아 Swagger UI를 실제 API 문서로 씁니다 |
 | Actuator + Micrometer Prometheus | — | 부하 측정에서 서버 내부 지표를 봐야 했습니다 ([Prometheus 지표](Monitoring-Prometheus-지표)) |
@@ -61,7 +61,7 @@
 
 | 항목 | 이유 |
 | --- | --- |
-| WebSocket | 단방향으로 충분했습니다. 입찰은 REST로 보내고 결과만 전파합니다 ([SSE 도입 이유](SSE--vs-WebSocket)) |
+| WebSocket | 단방향으로 충분했습니다. 입찰은 REST로 보내고 결과만 전파합니다 ([SSE 도입 이유](실시간-통신-SSE-도입-이유)) |
 | JWT | 세션으로 갔습니다 ([세션 vs JWT](Auth-세션-vs-JWT)) |
 | Transactional Outbox | 검토했으나 도입하지 않았습니다. Redis Stream의 최소 한 번 전달과 `requestId` 멱등 저장으로 대신하고 있습니다 |
 | ECS / EKS / 쿠버네티스 | 과정 제약으로 쓸 수 없습니다. 오토스케일링을 가정하고 설계했습니다 |
