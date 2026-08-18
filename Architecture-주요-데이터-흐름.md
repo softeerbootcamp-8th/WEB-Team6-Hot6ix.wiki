@@ -17,7 +17,7 @@
 | 영속화 | `bid/stream/BidStreamConsumer` → `BidStreamPersistenceService` | Stream을 읽어 MySQL에 쓰고 **도메인 이벤트를 발행합니다** |
 | 마감 판정 | `resources/lua/close-auction.lua` | 마감 시각을 다시 보고 `ITEM_CLOSING`을 **같은 Stream**에 넣습니다 |
 | 마감 예약 | Redis ZSET + `AuctionClosePoller` | 제 시각이 된 물품을 집습니다 |
-| 실시간 전파 | 도메인 이벤트 → Redis Pub/Sub → 각 인스턴스 SSE | [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) |
+| 실시간 전파 | 도메인 이벤트 → Redis Pub/Sub → 각 앱 인스턴스 SSE(확장 시) | [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) |
 
 ## 동작
 

@@ -21,7 +21,7 @@
 | 📌 [프로젝트](Project-서비스-소개) | 서비스 소개, 기획 배경, 주요 기능, 기술 스택, 팀원과 역할 |
 | 🏗️ [아키텍처](Architecture-전체-시스템-아키텍처) | 전체 구조, 백엔드와 프론트엔드, 도메인 모델, 데이터 흐름, API 계약 |
 | ⚡ [실시간 경매](실시간-경매-상태와-전이-규칙) | 상태 전이, 입찰 정책과 동시성, Soft Close, 마감 스케줄링, 낙찰과 차순위 |
-| 📡 [실시간 통신](SSE--vs-WebSocket) | SSE 도입 이유, 이벤트 계약, 재연결, 멀티 인스턴스 전파 |
+| 📡 [실시간 통신](SSE--vs-WebSocket) | SSE 도입 이유, 이벤트 계약, 재연결, 멀티 인스턴스 대응 |
 | 🧠 [Redis](Redis-도입-배경) | 도입 배경, Key 설계, 지연 큐, 분산 락, MySQL 정합성 |
 | 🔐 [인증과 권한](Auth-세션-vs-JWT) | 세션 선택 배경, Redis Session 전환, 게스트 접근과 권한 처리 |
 | 💾 [데이터베이스](Database-MySQL-스키마) | 스키마, 도메인 모델, 인덱스 설계, Flyway, Soft Delete |
@@ -40,7 +40,7 @@
 | 궁금한 것 | 문서 |
 | --- | --- |
 | 같은 물품에 입찰이 몰리면 누가 이기는가 | [입찰 동시성과 비관적 락](실시간-경매-입찰-동시성-비관적-락) · [Redis Lua 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰) |
-| 서버가 여러 대여도 모두 같은 화면을 보는가 | [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) |
+| 서버가 여러 대가 될 때 이벤트 전파는 어떻게 대비했는가 | [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) |
 | 마감 직전 입찰은 어떻게 처리하는가 | [Soft Close 자동 연장](실시간-경매-Soft-Close-자동-연장) |
 | 서버가 재시작돼도 물품이 제 시각에 닫히는가 | [마감 예약과 스케줄링](실시간-경매-마감-예약과-스케줄링) · [서버 재시작 복구](실시간-경매-서버-재시작-복구) |
 | Redis를 왜 캐시가 아니라 원장으로 쓰는가 | [Redis 도입 배경](Redis-도입-배경) |
@@ -53,7 +53,7 @@
 | <img width="96" src="https://github.com/user-attachments/assets/508bd507-dd85-49d5-baa6-f250ce1141c8" /> | <img width="96" src="https://github.com/user-attachments/assets/6c4f3fea-b740-4e93-9f1a-cd9f4fbddb8c" /> | <img width="96" src="https://github.com/user-attachments/assets/2895de91-b51d-4a7a-afcb-ff57f09a7f30" /> | <img width="96" src="https://github.com/user-attachments/assets/c00b45ee-9954-4f84-8120-c44b0544dbbd" /> | <img width="96" src="https://github.com/user-attachments/assets/b17f8a7f-a966-4d58-a193-ab9b36826ed2" /> |
 | :---: | :---: | :---: | :---: | :---: |
 | [기승민](https://github.com/KiSeungMin) | [김원기](https://github.com/cylin0201) | [정우재](https://github.com/Woojae-Jeong) | [최서지](https://github.com/choiseoji) | [최한기](https://github.com/choicold) |
-| 팀장 · 경매 생명주기<br/>Figma·프론트 기반<br/>성능 측정 환경 | 이벤트·낙찰·거래<br/>결과 화면<br/>AWS 배포·Redis 운영 | CI/CD · 회원·세션<br/>인증 화면<br/>SSE 집계·성능 측정 | 공통 계약 · 회원·인증<br/>SSE 연결·복구<br/>멀티 인스턴스 전파 | 입찰·리더보드<br/>이미지 업로드<br/>Redis Stream·상태 동기화 |
+| 팀장 · 경매 생명주기<br/>Figma·프론트 기반<br/>성능 측정 환경 | 이벤트·낙찰·거래<br/>결과 화면<br/>AWS 배포·Redis 운영 | CI/CD · 회원·세션<br/>인증 화면<br/>SSE 집계·성능 측정 | 공통 계약 · 회원·인증<br/>SSE 연결·복구<br/>멀티 인스턴스 대응 | 입찰·리더보드<br/>이미지 업로드<br/>Redis Stream·상태 동기화 |
 
 ---
 

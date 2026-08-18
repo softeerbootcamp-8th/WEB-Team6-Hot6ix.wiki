@@ -17,6 +17,8 @@
 
 **도메인은 진입점이 둘로 나뉩니다.** `api.upbid.store`는 백엔드로, 배스천의 Nginx가 Let's Encrypt 인증서로 TLS를 종단하고 앱 EC2(`10.0.1.88:8080`)로 프록시합니다. `www.upbid.store`/`upbid.store`는 프론트로, TLS 종단과 정적 파일 서빙을 CloudFront가 맡고 배스천 Nginx는 리다이렉트만 처리합니다.
 
+**운영 애플리케이션 EC2는 한 대입니다.** 아래 Redis Pub/Sub 그림은 실제 서버 대수를 나타내는 배포도가 아니라, 앱 인스턴스가 늘어났을 때 동작하도록 구현한 전파 흐름입니다. 두 인스턴스 검증은 로컬 성능 측정 환경에서 진행했습니다.
+
 **Redis의 AOF·`appendfsync` 설정은 EC2 프로세스 설정이라 배포 파이프라인이 관리하지 않습니다.** Spring profile을 바꿔도 반영되지 않으므로, 배포 체크리스트에서 `redis-cli`와 마운트 상태로 직접 확인합니다.
 
 ## 요청 하나가 지나가는 길
@@ -32,7 +34,7 @@ flowchart LR
   A -->|응답| U
   R -->|Stream| C[Bid Stream Consumer]
   C -->|INSERT| M[(MySQL)]
-  R -->|Pub/Sub| S[다른 인스턴스]
+  R -->|확장 시 Pub/Sub| S[다른 인스턴스]
   S -->|SSE| U2[다른 참여자]
 ```
 
@@ -43,8 +45,8 @@ flowchart LR
 ```mermaid
 flowchart LR
   A1[인스턴스 A] -->|이벤트 발행| R[(Redis Pub/Sub)]
-  R --> A2[인스턴스 B]
-  R --> A3[인스턴스 C]
+  R --> A2[확장 시 인스턴스 B]
+  R --> A3[확장 시 인스턴스 C]
   A2 -->|SSE| U1[구독자]
   A3 -->|SSE| U2[구독자]
 ```
