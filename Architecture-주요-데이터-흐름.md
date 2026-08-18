@@ -1,65 +1,127 @@
 # 주요 데이터 흐름
 
-> 입찰 한 건과 마감 한 건이 Redis, MySQL, SSE를 어떻게 지나가는지 적습니다. **판정은 Redis, 확정 저장은 MySQL, 화면 반영은 저장 뒤**가 이 구조의 한 줄 요약입니다.
+> 입찰과 마감이 Redis, MySQL, SSE를 어떤 순서로 지나는지 정리합니다. 현재 구조의 핵심은 **경매 단계에 따라 판정 원본이 바뀌고, Redis-first 이벤트는 MySQL 커밋을 기다리지 않고 화면에 전달된다**는 점입니다.
 
-## 개요
+## 한눈에
 
-입찰은 원래 물품 행에 비관적 락을 잡고 한 트랜잭션 안에서 판정과 저장을 같이 했는데, 물품 하나에 몰릴 때 그 락이 한계였습니다([물품 행 락 병목](Performance-물품-행-락-병목)). 지금은 **판정을 Redis Lua로 옮기고 저장을 Stream Consumer로 미룹니다.**
+| 경매 단계 | 판정 원본 | 성공이 의미하는 것 | 화면 반영 |
+| --- | --- | --- | --- |
+| 시작 전 | MySQL | DB 트랜잭션 커밋 | 커밋 후 SSE |
+| 진행 중 (`IN_PROGRESS`) | Redis Lua | 상태 변경·멱등 결과·Stream 기록이 한 Lua 실행에서 성공 | Redis 승인 직후 best-effort SSE |
+| 마감 영속화 대기 (`CLOSING`) | Redis Lua의 최종 스냅샷 | 마감 이벤트가 Stream에 기록됨 | Redis 판정 직후 best-effort SSE |
+| 마감 영속화 완료 후 | MySQL | 입찰·낙찰 결과가 DB에 반영됨 | 조회 API와 내부 후속 처리의 기준 |
 
-가장 중요한 규칙은 **"실시간 성공 상태를 서버 커밋 전에 확정하지 않는다"**입니다. 입찰 API는 Redis 판정 결과로 즉시 응답하지만, **다른 사람 화면에 나가는 SSE 이벤트는 MySQL 저장이 끝난 뒤에 발행**됩니다.
+따라서 “DB가 언제나 판정 원본” 또는 “모든 SSE가 DB 커밋 뒤에 발행된다”라고 설명하면 현재 구현과 맞지 않습니다. 진행 중 상태의 판정은 Redis가 맡고, MySQL은 Stream Consumer가 그 결과를 비동기로 영속화한 뒤 다시 조회와 낙찰 기록의 원본이 됩니다.
 
-## 구성
+## 입찰 한 건의 흐름
 
-| 항목 | 값 / 위치 | 설명 |
-| --- | --- | --- |
-| 입찰 판정 | `resources/lua/bid.lua` | 상태와 판매자, 참여 여부, 마감, 금액 검증과 Soft Close 연장, Stream 기록을 한 번에 |
-| 요청 진입 | `bid/service/BidService.place` | Lua를 부르고 결과를 그대로 응답으로 바꿉니다 |
-| 영속화 | `bid/stream/BidStreamConsumer` → `BidStreamPersistenceService` | Stream을 읽어 MySQL에 쓰고 **도메인 이벤트를 발행합니다** |
-| 마감 판정 | `resources/lua/close-auction.lua` | 마감 시각을 다시 보고 `ITEM_CLOSING`을 **같은 Stream**에 넣습니다 |
-| 마감 예약 | Redis ZSET + `AuctionClosePoller` | 제 시각이 된 물품을 집습니다 |
-| 실시간 전파 | 도메인 이벤트 → Redis Pub/Sub → 각 앱 인스턴스 SSE(확장 시) | [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) |
+```mermaid
+sequenceDiagram
+  participant U as 브라우저
+  participant A as Spring Boot
+  participant R as Redis Lua
+  participant S as Redis Stream
+  participant C as Stream Consumer
+  participant M as MySQL
 
-## 동작
-
-**입찰 한 건**
-
-```
-① 브라우저 ─POST /bids (Idempotency-Key)─► 앱
-② 앱 ─► Redis: bid.lua
-        · 상태와 판매자, 참여, 마감, 금액 검증        (arrivedAt 기준)
-        · Soft Close 연장 판정                  (Redis TIME 기준)
-        · HSET 현재가와 리더, 마감 시각
-        · XADD BID_ACCEPTED                     ← 여기까지 원자적
-③ 앱 ─► 브라우저: 201 (내 입찰이 성공했다)
-④ BidStreamConsumer ─► MySQL INSERT ─► XACK
-⑤ BidStreamPersistenceService ─► BidPlaced / SoftCloseExtended 발행
-⑥ 도메인 이벤트 ─► Redis Pub/Sub ─► 각 인스턴스 SSE ─► 방에 있는 모든 브라우저
-```
-
-②에서 **두 시각을 쓰는 이유**는 [Soft Close 자동 연장](실시간-경매-Soft-Close-자동-연장)에 있습니다. 요청이 도착한 시각으로 "받을지"를, 판정하는 시각으로 "연장할지"를 정합니다.
-
-**마감 한 건**
-
-```
-① AuctionClosePoller ─► Redis ZSET에서 시각이 지난 물품을 집음
-② close-auction.lua ─► 마감 시각을 다시 확인하고 XADD ITEM_CLOSING
-③ BidStreamConsumer ─► MySQL: 물품 상태 확정, 낙찰 후보 생성
-④ ItemEnded / ItemPassed 발행 ─► SSE
+  U->>A: POST /bids + Idempotency-Key
+  A->>R: 입찰 판정 요청
+  R->>R: 상태·권한·마감·금액 검증
+  R->>R: 현재가·리더·종료 시각 갱신
+  R->>S: BID_ACCEPTED 기록
+  R-->>A: 승인 결과
+  A-->>U: 201 Created
+  A-->>U: BID_PLACED / SOFT_CLOSE_EXTENDED SSE
+  C->>S: 이벤트 소비
+  C->>M: 입찰과 물품 상태 영속화
+  M-->>C: COMMIT
+  C->>S: XACK
 ```
 
-마감이 입찰과 같은 Stream을 탑니다. 그래서 마감 순간에 아직 DB에 안 들어간 입찰이 낙찰 후보에서 빠지는 일이 **구조적으로 막혀 있습니다.** 순서로 정합성을 지키는 설계입니다.
+Lua 안에서는 다음 세 작업이 함께 성공해야 승인입니다.
 
-## 주의할 점
+1. Redis의 진행 중 물품 상태 변경
+2. 동일 `requestId` 재시도를 위한 멱등 결과 저장
+3. MySQL 영속화를 위한 Stream 이벤트 기록
 
-응답이 성공이어도 아직 DB에는 없습니다. 입찰 API 응답과 MySQL 저장 사이에 지연이 있습니다. 화면이 "내 입찰이 최고가"를 판단할 때는 **Redis가 돌려준 값**을 쓰고, 남의 화면은 SSE로 받습니다. **결과 조회처럼 DB를 읽는 경로는 그 지연만큼 늦게 반영됩니다.**
+Lua 성공 뒤 애플리케이션은 입찰 응답을 반환하고 `BID_PLACED`, 필요한 경우 `SOFT_CLOSE_EXTENDED`를 SSE로 발행합니다. 이 SSE는 **best-effort**입니다. SSE 발행이 실패해도 이미 끝난 Redis 승인과 Stream 기록을 되돌리거나 성공 응답을 실패로 바꾸지 않습니다.
 
-같은 Stream이 정합성을 지키는 대신 컨슈머가 직렬입니다. 마감 한 건이 낙찰 후보 생성까지 하느라 무거워서, 그동안 뒤에 줄 선 입찰 영속화가 전부 멈춰 섭니다. 실측 처리율이 **초당 2.5건**입니다. → [Redis 전환 후 재측정](Performance-Redis-전환-후-재측정)
+MySQL 저장은 `BidStreamConsumer`가 비동기로 처리합니다. Consumer는 DB 커밋 뒤에 Stream 이벤트를 ACK하지만, Redis-first 화면 이벤트를 다시 발행하지 않습니다. 같은 입찰이 화면에 두 번 전달되는 것을 막기 위한 구분입니다.
 
-적체는 `XPENDING`으로 안 보입니다. 그 값은 집었는데 ACK 안 한 건수만 세는데 컨슈머가 한 건씩 처리해서 언제나 0이나 1입니다. **아직 안 집은 적체는 `lag`를 봐야 합니다.**
+## 마감 한 건의 흐름
 
-`Idempotency-Key`는 공용 계약입니다. 입찰 POST에 필수이고, 없으면 400으로 거절됩니다. 입찰을 보내는 도구를 새로 만들면 이 헤더가 필요합니다. → [측정 멱등키 누락](TS-측정-멱등키-누락)
+```mermaid
+sequenceDiagram
+  participant P as AuctionClosePoller
+  participant Z as Redis ZSET
+  participant R as Redis Lua
+  participant S as Redis Stream
+  participant U as 브라우저
+  participant C as Stream Consumer
+  participant M as MySQL
 
-Redis 데이터가 비어도 DB를 기준으로 복구합니다. 진행 중 물품 Seed와 마감 예약을 기동 시와 주기적으로 다시 채웁니다. 단 **Seed는 이미 있는 Hash를 덮지 않고**(최신 상태를 과거로 되돌리지 않기 위해), **마감 예약은 덮습니다**(낡은 시각을 고쳐야 하므로). → [Seed와 복구](Redis-Seed와-복구) · [Redis ↔ MySQL 정합성](Redis-MySQL-정합성)
+  P->>Z: 만기 예약 claim
+  P->>R: close-auction.lua
+  R->>R: 최신 종료 시각 재검증
+  R->>R: IN_PROGRESS → CLOSING
+  R->>S: ITEM_CLOSING 기록
+  R-->>U: ITEM_ENDED SSE
+  C->>S: 앞선 입찰 뒤 마감 이벤트 소비
+  C->>M: 물품 상태·낙찰 후보 영속화
+  M-->>C: COMMIT
+  C->>S: XACK
+```
+
+마감 Lua는 예약 시각만 믿지 않고 Redis의 최신 `endAt`을 다시 확인합니다. Soft Close로 시간이 연장됐다면 오래된 예약이 물품을 닫지 못합니다.
+
+입찰과 마감은 같은 Stream에서 순서대로 처리합니다. 마감 이벤트보다 먼저 승인된 입찰이 MySQL에 반영된 뒤 낙찰 후보를 만들기 때문에, Redis에서 승인된 입찰이 낙찰 계산에서 빠지는 일을 구조적으로 막습니다.
+
+이 선택에는 비용이 있습니다. 무거운 마감 이벤트 하나가 뒤의 입찰 영속화를 막는 Head-of-Line Blocking이 생깁니다. 현재 측정에서는 마감이 섞일 때 Consumer 처리율이 약 2.5건/s까지 낮아졌습니다. → [Redis 전환 후 재측정](Performance-Redis-전환-후-재측정)
+
+## SSE 발행 시점은 이벤트마다 다르다
+
+| 이벤트 | 발행 기준 |
+| --- | --- |
+| `BID_PLACED` | Redis Lua 승인 직후 |
+| `SOFT_CLOSE_EXTENDED` | Redis Lua 승인 직후 |
+| `ITEM_CLOSE_ADVANCED` | Redis Lua 판정 직후 |
+| `ITEM_ENDED` | Redis가 `CLOSING`으로 전환한 직후 |
+| 물품 시작·추가·제외, 방 수정·종료 등 | MySQL 트랜잭션 커밋 후 |
+
+Redis-first 이벤트의 MySQL `DomainEvent`는 낙찰 후보 생성과 같은 내부 후속 작업을 위해 남아 있습니다. 다만 `DomainEventSseListener`는 이미 즉시 발행된 이벤트를 식별해 SSE로 다시 내보내지 않습니다.
+
+## 클라이언트가 보는 일관성
+
+입찰 응답이 성공한 직후 해당 입찰이 아직 MySQL에 없을 수 있습니다.
+
+- 진행 화면의 현재가·리더·종료 시각은 Redis 승인 결과와 SSE를 따라갑니다.
+- DB를 읽는 입찰 이력·결과 조회는 Stream Consumer 지연만큼 늦을 수 있습니다.
+- SSE 이벤트 한 건이 누락돼도 다음 이벤트, 최근 이벤트 replay, 최신 상태 재조회로 보정합니다.
+- 클라이언트 카운트다운은 표시 수단일 뿐 마감 판정 원본이 아닙니다.
+
+Redis 장애 때 MySQL로 자동 우회하지 않습니다. Consumer backlog가 남은 상태에서 두 저장소가 동시에 판정하면 더 위험하기 때문입니다. 잘못된 값으로 입찰을 받는 대신 진행 중 입찰을 명시적으로 실패시키고 Redis를 복구합니다. → [Redis TTL과 장애 대응](Redis-TTL과-장애-대응)
+
+## 코드 위치
+
+| 역할 | 위치 |
+| --- | --- |
+| 입찰 요청과 Redis-first SSE | `domain/bid/service/BidService.java` |
+| 진행 중 상태의 실시간 SSE | `domain/auction/realtime/AuctionRealtimeSsePublisher.java` |
+| Lua 입찰 판정 | `resources/lua/bid.lua` |
+| Lua 마감 판정 | `resources/lua/close-auction.lua` |
+| Stream 소비 | `domain/bid/stream/BidStreamConsumer.java` |
+| MySQL 반영 | `domain/bid/service/BidStreamPersistenceService.java` |
+| 커밋 후 SSE 구분 | `global/event/listener/DomainEventSseListener.java` |
+
+## 현재 보장하지 않는 것
+
+- Redis-first SSE의 정확히 한 번 전달
+- 입찰 응답 시점의 MySQL 반영 완료
+- Redis 데이터와 Stream까지 함께 소실된 경우 MySQL만으로 미영속 입찰 복구
+- 영구 실패 이벤트의 자동 운영 복구
+- 하나의 Stream에서 발생한 영구 실패가 다른 경매방에 미치는 영향 격리
+
+자세한 장애 시점별 보장은 [Redis와 MySQL 사이의 정합성](Redis-MySQL-정합성), Lua 원자성 범위는 [Redis Lua 기반 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰), Stream 처리 규칙은 [Redis Stream 기반 입찰 영속화](실시간-경매-Redis-Stream-입찰-영속화)에 있습니다.
 
 ---
 
