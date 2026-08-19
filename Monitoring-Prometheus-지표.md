@@ -1,12 +1,30 @@
 # Prometheus 지표
 
-Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 노출하고, 노출 범위는 `ACTUATOR_EXPOSURE`로 조절합니다.
+> Actuator + `micrometer-registry-prometheus` 입니다. `/actuator/prometheus` 로 노출하고, 노출 범위는 `ACTUATOR_EXPOSURE` 로 조절합니다.
+>
+> **커스텀 지표 접두사를 전부 `upbid.` 로 맞춰서, yaml 한 줄로 히스토그램을 한꺼번에 켜고 이름만으로 우리 지표를 골라낼 수 있게 했습니다.**
+
+<br>
+
+## 스크랩 대상
+
+Prometheus 가 긁어 가는 곳은 둘입니다. 앱의 `/actuator/prometheus` 와 Prometheus 자기 자신입니다.
+
+![Prometheus 스크랩 대상 (로컬 측정 스택)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/monitoring/prometheus-%EC%8A%A4%ED%81%AC%EB%9E%A9-%EB%8C%80%EC%83%81.png)
+
+배포 측정에서는 대상 IP 를 `targets.yml` 로 빼서 커밋하지 않습니다. → [Grafana 대시보드](Monitoring-Grafana-대시보드)
 
 <br>
 
 ## 커스텀 지표
 
 접두사를 전부 **`upbid.`**로 맞췄습니다. yaml 한 줄(`percentiles-histogram: upbid: true`)로 히스토그램을 한꺼번에 켤 수 있게 하려는 것입니다.
+
+`{__name__=~"upbid_.*"}` 하나로 우리가 만든 지표만 뽑을 수 있습니다. 버킷을 뺀 시계열이 84개입니다.
+
+![upbid_ 로 시작하는 커스텀 지표 (버킷 제외 84개 시계열)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/monitoring/prometheus-%EC%BB%A4%EC%8A%A4%ED%85%80%EC%A7%80%ED%91%9C-%EB%AA%A9%EB%A1%9D.png)
+
+`run` 라벨에 실행 이름이 그대로 붙어 있는 것이 보입니다. 어느 실행에서 나온 값인지를 지표 쪽에서도 가릴 수 있게 `run.sh` 가 넣어 줍니다. → [부하 테스트 전략](Performance-부하-테스트-전략)
 
 <br>
 

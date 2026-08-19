@@ -23,7 +23,17 @@
 
 <br>
 
-## 동작
+## 실제 화면
+
+로컬 측정 스택에서 「Upbid 부하 측정」을 2026년 8월 13일 조회 부하 실행(최대 1.64K req/s) 구간으로 열어 본 것입니다. 위에서부터 **판정 → API 별 → 자원** 순으로 내려갑니다.
+
+![Upbid 부하 측정 대시보드 (2026-08-13 18:56~19:17, 조회 부하)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/monitoring/grafana-%EB%B6%80%ED%95%98%EC%B8%A1%EC%A0%95-%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C.png)
+
+맨 위 두 패널이 판정 자리입니다. 처리량 Max 1.64K req/s 와 응답 p95 Max 703ms 가 나란히 놓여 있어서, 처리량만 보고 좋아졌다고 읽는 것을 막습니다. 그 아래 API 별 패널에서 느려진 것이 어느 경로인지(여기서는 `share/{shareCode}` 계열) 갈리고, 자원 행에서 톰캣 스레드와 DB 커넥션, 힙과 JVM CPU 중 무엇이 먼저 찼는지를 봅니다.
+
+<br>
+
+## 행 순서와 보는 순서
 
 행 순서가 곧 보는 순서입니다.
 
