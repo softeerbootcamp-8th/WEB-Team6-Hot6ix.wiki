@@ -1,5 +1,11 @@
 # Redis Key 설계
 
+> 키 이름을 코드 여기저기서 만들면 나중에 무엇이 어디 있는지 알 수 없어서, `AuctionRedisKeys` 와 `SseRedisKeys` 두 곳에 모아 두고 `도메인:용도[:식별자]` 규칙으로 맞췄습니다.
+>
+> **이 페이지는 어떤 키가 있고 어떤 자료구조인지를 찾는 자리입니다. TTL 정책과 장애 때의 동작은 [TTL 과 장애 대응](Redis-TTL과-장애-대응)에 있습니다.**
+
+<br>
+
 ## 키 목록
 
 키 이름은 코드에서 한곳에 모아 만듭니다. `AuctionRedisKeys`와 `SseRedisKeys`입니다.
@@ -60,21 +66,16 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 
 <br>
 
-## 키별 TTL
+## TTL 이 있는 키와 없는 키
 
-| 키 | 형태 | TTL | 누가 지우나 |
-| --- | --- | --- | --- |
-| `auction:item:{id}` | Hash | **없음** | 코드가 명시적으로 관리합니다 |
-| `auction:room:{id}:participants` | Set | **없음** | 같습니다 |
-| `auction:bid:request:{requestId}` | Hash | **없음** | 멱등 판정에 쓰는 값이라 남깁니다 |
-| `auction:bid:stream` | Stream | **없음** | ACK와 격리로 관리합니다 |
-| `auction:close:due` / `auction:closing-soon:due` | ZSET | **없음** | 실행하면 멤버가 빠집니다 |
-| `upbid:sse:{room:id}:seq` / `:events` | String / ZSET | **2일** | 발행마다 갱신합니다. 방이 비정상 종료돼도 키가 남지 않게 하려는 것입니다 |
-| `auction:room:public::{shareCode}` | String (Spring Cache) | **`CACHE_TTL` 기본 5분** | 바뀌는 지점마다 직접 지우고, TTL은 그것을 빠뜨렸을 때의 안전망입니다 |
-| `upbid:auction:results:{shareCode}` | String | **`RESULT_CACHE_TTL` 기본 60초** | 종료된 방만 담습니다 |
-| Rate Limit 버킷 | Hash | `capacity / refill_rate` 초 | `token_bucket.lua`가 매번 `EXPIRE`를 다시 걸어 줍니다 |
+값과 근거는 [TTL 과 장애 대응](Redis-TTL과-장애-대응)에 모아 뒀습니다. 여기서는 어느 쪽인지만 봅니다.
 
-입찰 판정에 쓰는 키에 TTL이 없는 것은 의도입니다. 만료로 사라지면 판정 기준이 오류 없이 사라지는 것이라, 무엇이 진행 중인지는 DB가 정하고 필요하면 다시 채웁니다. → [Seed와 복구](Redis-Seed와-복구)
+| TTL | 키 |
+| --- | --- |
+| **없음** | 입찰 판정 키(`auction:item:*`, `auction:room:*:participants`, `auction:bid:request:*`, `auction:bid:stream`)와 지연 큐(`auction:close:due`, `auction:closing-soon:due`) |
+| **있음** | SSE 순번과 이벤트 버퍼(2일), 방 공개 조회 캐시(5분), 종료된 방 결과 캐시(60초), Rate Limit 버킷 |
+
+입찰 판정에 쓰는 키에 TTL 이 없는 것은 의도입니다. 만료로 사라지면 판정 기준이 오류 없이 사라지는 것이라, 무엇이 진행 중인지는 DB 가 정하고 필요하면 다시 채웁니다. → [Seed와 복구](Redis-Seed와-복구)
 
 <br>
 
