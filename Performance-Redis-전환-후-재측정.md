@@ -46,7 +46,7 @@
 | RSS 최대 | 644 MB | 스왑 | 88~200 MB |
 | **입찰 API p95** | **7 ms** | 입찰 성공 | 49,276 건 |
 
-![2시간 소크의 입찰 API p95·p99 (2026-08-16 17:50~19:52 UTC)](assets/performance/배포-redis소크-입찰api-p95.png)
+![2시간 소크의 입찰 API p95·p99 (2026-08-16 17:50~19:52 UTC)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EB%B0%B0%ED%8F%AC-redis%EC%86%8C%ED%81%AC-%EC%9E%85%EC%B0%B0api-p95.png)
 
 > 2시간 내내 p95 가 평균 **6.97ms** 로 평평합니다. 표의 7ms 가 어느 한 순간이 아니라 소크 전 구간의 값이라는 뜻입니다. 초반 18:00 전까지 p99 가 50ms 대로 몇 번 튀는 것은 워밍업 직후 구간입니다.
 
@@ -63,7 +63,7 @@
 
 입찰만 있을 때 영속화 p95는 **29.6ms**입니다.
 
-![마감을 섞은 계단의 영속화 p95 (2026-08-16 19:53~20:20 UTC)](assets/performance/배포-마감계단-영속화p95.png)
+![마감을 섞은 계단의 영속화 p95 (2026-08-16 19:53~20:20 UTC)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EB%B0%B0%ED%8F%AC-%EB%A7%88%EA%B0%90%EA%B3%84%EB%8B%A8-%EC%98%81%EC%86%8D%ED%99%94p95.png)
 
 > 도착률 5 → 10 → 20 → 40 을 이어 붙인 구간이고 영속화 p95 가 평균 **285ms** 입니다. 입찰만 있을 때의 29.6ms 와 견주면 **열 배**입니다. 도착률을 여덟 배로 올리는 동안 이 값이 한 방향으로 안 움직이는 것도 보이는데, 적체를 만드는 것이 입찰량이 아니라 마감 한 건의 비용이라는 근거입니다.
 
@@ -121,7 +121,7 @@ Full GC는 2시간 동안 한 번도 안 났습니다. old gen이 92~122MB에서
 | 20 | 22.1 | 16.1 | 81.6 % | 129 | 197 |
 | 25 | 27.6 | 16.8 | **69.3 %** | **255** | 505 |
 
-![8/18 도착률 계단의 입찰 API p95·p99 (2026-08-18 13:40~13:59 UTC)](assets/performance/배포-0818-도착률계단-입찰api-p95.png)
+![8/18 도착률 계단의 입찰 API p95·p99 (2026-08-18 13:40~13:59 UTC)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EB%B0%B0%ED%8F%AC-0818-%EB%8F%84%EC%B0%A9%EB%A5%A0%EA%B3%84%EB%8B%A8-%EC%9E%85%EC%B0%B0api-p95.png)
 
 > 계단 여섯 개가 왼쪽부터 도착률 10 · 12 · 15 · 18 · 20 · 25 입니다. 15 까지는 바닥에 붙어 있다가 **13:51(도착률 18)부터 봉우리가 생기고 13:57(도착률 25)에서 한 번에 커집니다.** 표의 무릎이 그림에서도 같은 자리입니다.
 >

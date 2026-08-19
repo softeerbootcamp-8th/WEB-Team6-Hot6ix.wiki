@@ -34,7 +34,7 @@ Full GC 직후 사용량이 128 → 147 → 118MB 였습니다. 회수한 뒤의
 | **20.8초** | 212.4MB | 배포 |
 | **13.1초** | 204.5MB | 힙 상한 50% 실험 |
 
-![20.8초 Full GC 멈춤 (2026-08-14 02:56~03:27 UTC)](assets/performance/배포-fullgc-20.8초.png)
+![20.8초 Full GC 멈춤 (2026-08-14 02:56~03:27 UTC)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EB%B0%B0%ED%8F%AC-fullgc-20.8%EC%B4%88.png)
 
 > 표의 20.8초짜리입니다. 30분 구간에서 이 봉우리 하나뿐이고 나머지는 0 입니다. 아래에서 `vmstat` 의 디스크 읽기 정점(03:06:43)과 맞춰 보는 것이 이 봉우리입니다.
 
@@ -174,7 +174,7 @@ Tenured 최대치는 327MB 였지만 JVM 이 실제로 확보한 크기는 약 1
 | 13:05 | 4.4초 |
 | 14:06 | 6.0초 |
 
-![8/18 측정 구간의 메모리와 스왑 (2026-08-18 12:55~14:40 UTC)](assets/performance/배포-0818-메모리와스왑.png)
+![8/18 측정 구간의 메모리와 스왑 (2026-08-18 12:55~14:40 UTC)](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EB%B0%B0%ED%8F%AC-0818-%EB%A9%94%EB%AA%A8%EB%A6%AC%EC%99%80%EC%8A%A4%EC%99%91.png)
 
 > 같은 날 메모리입니다. **스왑(초록)이 최대 406MB** 까지 올라가는 동안 **old gen(파랑)은 141MB** 에 머뭅니다. 20.8초가 났던 8월 14일의 old gen 212MB 보다 작은데도 멈춤이 7.5초까지 갔습니다. 위에서 잡은 "멈춤 길이를 정하는 것은 Tenured 크기가 아니라 스왑" 이라는 결론과 같은 방향입니다.
 >

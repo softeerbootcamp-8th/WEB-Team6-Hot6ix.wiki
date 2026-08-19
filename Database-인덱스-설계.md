@@ -26,7 +26,7 @@
 
 물품 100만 건, 입찰 부하 중, 10초마다 실행한 재동기화 조회 한 번의 실행 시간입니다. 같은 조건으로 두 쌍을 쟀습니다.
 
-![마감 예약 재동기화 조회 실행 시간 — 인덱스 전후](assets/performance/마감예약-재동기화-인덱스-전후.png)
+![마감 예약 재동기화 조회 실행 시간 — 인덱스 전후](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EB%A7%88%EA%B0%90%EC%98%88%EC%95%BD-%EC%9E%AC%EB%8F%99%EA%B8%B0%ED%99%94-%EC%9D%B8%EB%8D%B1%EC%8A%A4-%EC%A0%84%ED%9B%84.png)
 
 | | 최악 실행 시간 |
 | --- | --- |
@@ -39,7 +39,7 @@
 
 인덱스를 추가하면 INSERT·UPDATE가 느려지므로, 입찰 쪽 지표도 함께 봤습니다.
 
-![인덱스 전후 입찰 처리량과 MySQL CPU](assets/performance/인덱스-전후-입찰지표-MySQL-CPU.png)
+![인덱스 전후 입찰 처리량과 MySQL CPU](https://raw.githubusercontent.com/wiki/softeerbootcamp-8th/WEB-Team6-Hot6ix/assets/performance/%EC%9D%B8%EB%8D%B1%EC%8A%A4-%EC%A0%84%ED%9B%84-%EC%9E%85%EC%B0%B0%EC%A7%80%ED%91%9C-MySQL-CPU.png)
 
 | 조건 | 입찰 처리량 | MySQL CPU |
 | --- | --- | --- |
