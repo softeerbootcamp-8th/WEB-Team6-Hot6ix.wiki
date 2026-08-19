@@ -10,5 +10,6 @@
 | 입찰 | `bids` | 입찰 판정과 현재가, 리더보드 |
 | 낙찰과 거래 | `deal_candidates` | 마감 뒤 후보 생성과 차순위 이전 |
 
+![ERD](https://github.com/user-attachments/assets/da9e92ab-a424-4625-ba80-852f8491a217)
 
 [← 위키 홈으로](Home)
