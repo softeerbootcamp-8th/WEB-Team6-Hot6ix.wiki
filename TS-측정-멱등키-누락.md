@@ -1,6 +1,8 @@
 # 부하 측정이 멱등키를 빠뜨려 6,463건이 전부 거절된 일
 
 > 2026년 8월 16일. 앱이 아니라 측정 스크립트가 API 계약을 못 따라간 경우입니다. ([#356](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/356))
+>
+> **입찰 POST 에 필수가 된 `Idempotency-Key` 를 k6 가 안 보내서 6,463건이 전부 400 이었는데, 5xx 가 0이라 결과 표는 정상처럼 보였습니다.**
 
 <br>
 

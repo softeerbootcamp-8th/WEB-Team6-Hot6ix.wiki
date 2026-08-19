@@ -1,6 +1,8 @@
 # 물품 자동 마감이 멈추던 문제
 
-> 마감 앞당기기 뒤에 재예약이 실패하면 DB와 Redis 예약이 어긋난 채로 남아, 물품이 원래 마감 시각까지 안 닫혔습니다. ([이슈 #327](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/327), 계획은 `backend/plans/327-물품-자동-마감-멈춤/`)
+> 마감 앞당기기 뒤에 재예약이 실패하면 DB와 Redis 예약이 어긋난 채로 남아서, 물품이 원래 마감 시각까지 안 닫혔습니다. ([이슈 #327](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/327), 계획은 `backend/plans/327-물품-자동-마감-멈춤/`)
+>
+> **안전망이 이 줄을 못 고쳤습니다. 예약이 없을 때만 채우는 `scheduleIfAbsent` 라서, 낡은 시각으로 남아 있는 예약은 손대지 않았습니다.**
 
 <br>
 
