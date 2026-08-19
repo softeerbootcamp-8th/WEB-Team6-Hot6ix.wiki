@@ -8,7 +8,7 @@
 
 <https://api.upbid.store/swagger-ui/index.html> (OpenAPI 문서: `/v3/api-docs`)
 
-프론트는 이 문서에서 Orval로 훅을 생성합니다. **Swagger가 곧 프론트 코드의 입력**이라, 명세를 먼저 고치고 코드를 짜는 순서를 지킵니다. ([멘토링](스크럼-2026-08-03))
+프론트는 이 문서에서 Orval로 훅을 생성합니다. **Swagger가 곧 프론트 코드의 입력**이라, 명세를 먼저 고치고 코드를 짜는 순서를 지킵니다.
 
 <br>
 

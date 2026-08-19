@@ -56,7 +56,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 | `store_name` | varchar(30) | |
 | `store_phone_number` | varchar(30) | |
 | `store_description` | varchar(100) | |
-| `sns_url`, `store_image_url` | text | URL이 길어질 수 있어 TEXT ([데일리 스크럼 2026.07.23](스크럼-2026-07-23)) |
+| `sns_url`, `store_image_url` | text | URL이 길어질 수 있어 TEXT |
 
 <br>
 
@@ -160,7 +160,7 @@ MySQL 8.4 (RDS). 스키마는 Hibernate가 아니라 **Flyway**가 만듭니다 
 | `outbox_events` | Outbox 패턴을 도입하지 않았습니다. Redis Stream의 최소 한 번 전달과 `request_id` 멱등 저장으로 대신합니다 |
 | `user_sessions` | 세션은 Redis(Spring Session)에 있습니다 |
 | `phone_verifications` | 인증 코드는 Redis에 TTL과 함께 둡니다 |
-| `notifications` | 알림은 저장하지 않기로 했습니다 ([데일리 스크럼 2026.07.29](스크럼-2026-07-29)) |
+| `notifications` | 알림은 저장하지 않기로 했습니다 |
 
 ---
 
