@@ -96,7 +96,7 @@ DTO는 `record`로 작성하고 정적 팩토리 메서드(`from`, `of`)를 씁�
 
 - API Method, Path, 요청·응답 필드
 - 권한, enum 값, 날짜·금액 형식
-- 실시간 이벤트 payload ([SSE 이벤트 계약](실시간-통신-SSE-이벤트-계약))
+- 실시간 이벤트 payload ([SSE 이벤트 정의](SSE-이벤트-정의))
 - DB 스키마와 마이그레이션
 - 인증 방식
 
