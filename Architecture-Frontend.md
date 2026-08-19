@@ -2,9 +2,11 @@
 
 > 상세 규칙은 저장소의 `frontend/docs/`에 있습니다. 여기에는 구조와 원칙만 적습니다.
 
-## 구조 선택 — Route 기반
+<br>
 
-Feature 기반과 Route 기반 중 **Route Based**를 골랐습니다. URL 구조가 곧 파일 구조라 원하는 정보를 쉽고 빠르게 찾을 수 있기 때문입니다. ([데일리 스크럼 — 2026.07.22](스크럼-2026-07-22))
+## 구조 선택 (Route 기반)
+
+Feature 기반과 Route 기반 중 **Route Based**를 골랐습니다. URL 구조가 곧 파일 구조라 원하는 정보를 쉽고 빠르게 찾을 수 있기 때문입니다. ([데일리 스크럼 2026.07.22](스크럼-2026-07-22))
 
 ```
 frontend/src/
@@ -16,7 +18,9 @@ frontend/src/
 └── styles/        globals.css (Tailwind v4 @theme)
 ```
 
-## 서버 상태 — Orval + TanStack Query
+<br>
+
+## 서버 상태 (Orval + TanStack Query)
 
 직접 axios나 fetch를 호출하지 않습니다. Orval이 OpenAPI에서 생성한 훅을 씁니다.
 
@@ -30,7 +34,9 @@ frontend/src/
 
 > 그래서 백엔드가 Swagger DTO를 꼼꼼히 적어야 프론트로 잘 나옵니다. 이게 `{도메인}Api` 인터페이스에 springdoc 어노테이션을 몰아 넣는 규칙의 실질적인 이유입니다.
 
-## 실시간 상태 — REST 기준값 + SSE 변화량
+<br>
+
+## 실시간 상태 (REST 기준값 + SSE 변화량)
 
 라이브 경매방은 한 종류의 상태만 믿지 않습니다.
 
@@ -45,6 +51,8 @@ frontend/src/
 
 반대로 접속 중 SSE가 오면 이벤트 피드와 물품 목록을 함께 갱신합니다. 여러 물품의 마감 이벤트가 같은 렌더 사이에 연달아 올 수 있으므로 `setItems((prev) => ...)` 형태의 함수형 갱신을 사용합니다. 이전 상태를 캡처한 채 덮어쓰면 두 번째 이벤트가 첫 번째 마감 결과를 되돌릴 수 있습니다.
 
+<br>
+
 ### 서버가 준 값을 그대로 쓴다
 
 - Soft Close와 마감 앞당기기는 클라이언트에서 초를 더하거나 빼지 않고 서버가 보낸 `endedTime`을 사용합니다
@@ -53,6 +61,8 @@ frontend/src/
 - 클라이언트 카운트다운은 표시용이며 종료 판정에 사용하지 않습니다
 
 이 원칙은 HTTP 응답과 SSE 이벤트의 도착 순서가 항상 같지 않다는 전제에서 출발합니다.
+
+<br>
 
 ## 입찰 응답보다 SSE가 먼저 오는 경우
 
@@ -68,6 +78,8 @@ Redis-first 입찰은 Lua 승인 직후 HTTP 응답과 SSE 발행이 이어지�
 - [`bid-request-id.test.ts`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/main/frontend/src/features/live/bid-request-id.test.ts)
 - [`own-bid-tracker.ts`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/main/frontend/src/features/live/own-bid-tracker.ts)
 - [`own-bid-tracker.test.ts`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/main/frontend/src/features/live/own-bid-tracker.test.ts)
+
+<br>
 
 ## SSE 연결 생명주기
 
@@ -85,6 +97,8 @@ Redis-first 입찰은 Lua 승인 직후 HTTP 응답과 SSE 발행이 이어지�
 
 관련 코드: [`use-realtime-status.ts`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/main/frontend/src/features/live/use-realtime-status.ts)
 
+<br>
+
 ## 화면 구조를 유지하는 이유
 
 라이브 경매방에서 물품 상세는 전체 라우트를 교체하지 않고 `LiveShell` 안의 overlay로 엽니다. 상세를 볼 때도 경매방의 SSE 연결, 카운트다운과 지금까지 쌓인 이벤트 피드를 유지하기 위해서입니다.
@@ -92,6 +106,8 @@ Redis-first 입찰은 Lua 승인 직후 HTTP 응답과 SSE 발행이 이어지�
 데스크톱과 모바일은 CSS로 두 화면을 동시에 그린 뒤 하나를 숨기지 않습니다. `useIsDesktop()`으로 한 트리만 렌더링해 `<dialog>`와 listener가 두 벌 생기는 것을 막습니다.
 
 물품 목록 일부가 실패해도 라이브 라우트 전체를 오류 화면으로 언마운트하지 않습니다. 열 내부에서 로딩·빈 상태·재시도를 처리해 실시간 연결과 다른 열의 상태를 보존합니다.
+
+<br>
 
 ## 현재 테스트 범위와 한계
 
@@ -106,12 +122,16 @@ Redis-first 입찰은 Lua 승인 직후 HTTP 응답과 SSE 발행이 이어지�
 - 모바일·데스크톱 전환 시 구독과 dialog가 중복되지 않는지
 - 서버 시각과 사용자 기기 시각이 다를 때 카운트다운 표시
 
-## 스타일 — Tailwind v4 + shadcn/ui
+<br>
+
+## 스타일 (Tailwind v4 + shadcn/ui)
 
 - Tailwind v4는 CSS-first입니다. 설정은 `src/styles/globals.css`의 `@theme`에서 관리하고 별도 `tailwind.config.js`가 없습니다
 - **색상은 디자인 토큰만** 씁니다 (`bg-brand-500`, `text-neutral-tertiary`). 헥스(`#3182f6`)나 기본 팔레트(`text-gray-500`)는 금지입니다
 - 글자는 크기와 굵기를 항상 함께 적습니다 (`text-[14px] font-bold`)
-- 다크모드는 제외했습니다 ([데일리 스크럼 — 2026.07.23](스크럼-2026-07-23))
+- 다크모드는 제외했습니다 ([데일리 스크럼 2026.07.23](스크럼-2026-07-23))
+
+<br>
 
 ## 네이밍
 
@@ -125,9 +145,13 @@ Redis-first 입찰은 Lua 승인 직후 HTTP 응답과 SSE 발행이 이어지�
 
 Import는 항상 `@/` 별칭을 쓰고 상대경로를 지양합니다. 타입 전용 import는 `import type`으로 구분합니다 (`verbatimModuleSyntax`).
 
+<br>
+
 ## 배포
 
 S3에 정적 파일을 올리고 CloudFront로 서빙합니다. 라우트별 코드 스플리팅(`autoCodeSplitting`)이 켜져 있어서, 배포 시 **예전 청크를 지우지 않습니다.** 열려 있는 탭이 예전 `index.html`을 들고 있는데 청크를 지우면 화면 이동 시 404가 나기 때문입니다. 자세한 내용은 [CI/CD](Infra-CI-CD)에 있습니다.
+
+<br>
 
 ## 참고 문서
 

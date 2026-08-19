@@ -4,7 +4,9 @@
 
 키 이름은 코드에서 한곳에 모아 만듭니다. `AuctionRedisKeys`와 `SseRedisKeys`입니다.
 
-### 경매·입찰 — `domain/auction/store/AuctionRedisKeys.java`
+<br>
+
+### 경매·입찰 (`domain/auction/store/AuctionRedisKeys.java`)
 
 | 키 | 자료구조 | 용도 |
 | --- | --- | --- |
@@ -13,12 +15,16 @@
 | `auction:bid:request:{requestId}` | Hash | 멱등 키별 입찰 승인 결과 캐시 |
 | `auction:bid:stream` | Stream | MySQL 영속화 대기열 |
 
-### SSE — `domain/sse/event/SseRedisKeys.java`
+<br>
+
+### SSE (`domain/sse/event/SseRedisKeys.java`)
 
 | 키 | 자료구조 | 용도 |
 | --- | --- | --- |
 | `upbid:sse:{room:<id>}:seq` | String (INCR) | 방별 순차 이벤트 ID 카운터 |
 | `upbid:sse:{room:<id>}:events` | ZSET (score = 이벤트 ID) | 재연결 replay용 이벤트 버퍼 |
+
+<br>
 
 ## 해시 태그를 쓴 이유
 
@@ -28,6 +34,8 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 
 지금은 단일 노드지만 Cluster로 갈 때 깨지지 않게 미리 맞춰 둔 것입니다.
 
+<br>
+
 ## 네임스페이스
 
 | 접두사 | 소유 |
@@ -36,6 +44,8 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 | `upbid:sse:` | 실시간 통신 |
 | (Spring Session 기본) | 로그인 세션 |
 | (ShedLock 기본) | 분산 락 |
+
+<br>
 
 ## 스크립트가 만지는 키
 
@@ -47,6 +57,8 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 | `sse-publish.lua` | `upbid:sse:{room}:seq`, `upbid:sse:{room}:events` |
 | `token_bucket.lua` | 버킷 키 |
 | `quarantine-bid-stream.lua` | 격리 Stream, 인덱스 Hash |
+
+<br>
 
 ## 키별 TTL
 
@@ -63,6 +75,8 @@ SSE 키에 `{room:<id>}` 형태로 **해시 태그**가 걸려 있습니다. 코
 | Rate Limit 버킷 | Hash | `capacity / refill_rate` 초 | `token_bucket.lua`가 매번 `EXPIRE`를 다시 걸어 줍니다 |
 
 입찰 판정에 쓰는 키에 TTL이 없는 것은 의도입니다. 만료로 사라지면 판정 기준이 오류 없이 사라지는 것이라, 무엇이 진행 중인지는 DB가 정하고 필요하면 다시 채웁니다. → [Seed와 복구](Redis-Seed와-복구)
+
+<br>
 
 ## 물품 Hash 필드
 

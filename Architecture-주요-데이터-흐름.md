@@ -2,6 +2,8 @@
 
 > 입찰과 마감이 Redis, MySQL, SSE를 어떤 순서로 지나는지 정리합니다. 현재 구조의 핵심은 **경매 단계에 따라 판정 원본이 바뀌고, Redis-first 이벤트는 MySQL 커밋을 기다리지 않고 화면에 전달된다**는 점입니다.
 
+<br>
+
 ## 한눈에
 
 | 경매 단계 | 판정 원본 | 성공이 의미하는 것 | 화면 반영 |
@@ -12,6 +14,8 @@
 | 마감 영속화 완료 후 | MySQL | 입찰·낙찰 결과가 DB에 반영됨 | 조회 API와 내부 후속 처리의 기준 |
 
 따라서 “DB가 언제나 판정 원본” 또는 “모든 SSE가 DB 커밋 뒤에 발행된다”라고 설명하면 현재 구현과 맞지 않습니다. 진행 중 상태의 판정은 Redis가 맡고, MySQL은 Stream Consumer가 그 결과를 비동기로 영속화한 뒤 다시 조회와 낙찰 기록의 원본이 됩니다.
+
+<br>
 
 ## 입찰 한 건의 흐름
 
@@ -48,6 +52,8 @@ Lua 성공 뒤 애플리케이션은 입찰 응답을 반환하고 `BID_PLACED`,
 
 MySQL 저장은 `BidStreamConsumer`가 비동기로 처리합니다. Consumer는 DB 커밋 뒤에 Stream 이벤트를 ACK하지만, Redis-first 화면 이벤트를 다시 발행하지 않습니다. 같은 입찰이 화면에 두 번 전달되는 것을 막기 위한 구분입니다.
 
+<br>
+
 ## 마감 한 건의 흐름
 
 ```mermaid
@@ -78,6 +84,8 @@ sequenceDiagram
 
 이 선택에는 비용이 있습니다. 무거운 마감 이벤트 하나가 뒤의 입찰 영속화를 막는 Head-of-Line Blocking이 생깁니다. 현재 측정에서는 마감이 섞일 때 Consumer 처리율이 약 2.5건/s까지 낮아졌습니다. → [Redis 전환 후 재측정](Performance-Redis-전환-후-재측정)
 
+<br>
+
 ## SSE 발행 시점은 이벤트마다 다르다
 
 | 이벤트 | 발행 기준 |
@@ -90,6 +98,8 @@ sequenceDiagram
 
 Redis-first 이벤트의 MySQL `DomainEvent`는 낙찰 후보 생성과 같은 내부 후속 작업을 위해 남아 있습니다. 다만 `DomainEventSseListener`는 이미 즉시 발행된 이벤트를 식별해 SSE로 다시 내보내지 않습니다.
 
+<br>
+
 ## 클라이언트가 보는 일관성
 
 입찰 응답이 성공한 직후 해당 입찰이 아직 MySQL에 없을 수 있습니다.
@@ -100,6 +110,8 @@ Redis-first 이벤트의 MySQL `DomainEvent`는 낙찰 후보 생성과 같은 �
 - 클라이언트 카운트다운은 표시 수단일 뿐 마감 판정 원본이 아닙니다.
 
 Redis 장애 때 MySQL로 자동 우회하지 않습니다. Consumer backlog가 남은 상태에서 두 저장소가 동시에 판정하면 더 위험하기 때문입니다. 잘못된 값으로 입찰을 받는 대신 진행 중 입찰을 명시적으로 실패시키고 Redis를 복구합니다. → [Redis TTL과 장애 대응](Redis-TTL과-장애-대응)
+
+<br>
 
 ## 코드 위치
 
@@ -114,6 +126,8 @@ Redis 장애 때 MySQL로 자동 우회하지 않습니다. Consumer backlog가 
 | Stream 소비 | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
 | MySQL 반영 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
 | 커밋 후 SSE 구분 | [`global/event/listener/DomainEventSseListener.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/global/event/listener/DomainEventSseListener.java) |
+
+<br>
 
 ## 현재 보장하지 않는 것
 

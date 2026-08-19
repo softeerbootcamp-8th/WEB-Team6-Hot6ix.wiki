@@ -2,9 +2,13 @@
 
 > 이 페이지는 Redis 지연 큐의 구현을 찾을 때 보는 참조 문서입니다. JVM 타이머에서 시작해 Redis ZSET을 고른 과정과 로컬 2인스턴스 검증은 [마감 예약과 스케줄링](실시간-경매-마감-예약과-스케줄링)에 있습니다.
 
+<br>
+
 ## 무엇인가
 
 "몇 시 몇 분에 이 물품을 마감해라"는 예약을 Redis ZSET에 담아 두고, 폴러가 만기된 것을 집어 가는 구조입니다. `global/redis/RedisDelayQueue.java` 하나가 마감과 마감 임박 알림 양쪽에 쓰입니다.
+
+<br>
 
 ## API
 
@@ -18,6 +22,8 @@
 | `backlogSize(now)` | 밀린 예약 수 |
 
 `claimDue`와 `cancelIfDeferred`는 Lua 스크립트로 구현돼 있습니다 (`CLAIM_LUA`, `CANCEL_IF_DEFERRED_LUA`). 여러 인스턴스가 동시에 집어도 같은 예약이 두 번 나가지 않아야 하기 때문입니다.
+
+<br>
 
 ## visibility timeout 방식
 
@@ -35,6 +41,8 @@ claimDue(now, 50, 30s)
 
 마감 임박 알림은 **10초**입니다. 중복이 나가도 `notified_at`이 막아 주므로 길게 잡아 얻는 것이 없고, 죽은 서버가 쥔 알림만 늦어지기 때문입니다.
 
+<br>
+
 ## 왜 Redis인가
 
 예약이 JVM 메모리(`ConcurrentHashMap`)에 있던 구조에서는 둘 다 깨졌습니다.
@@ -44,12 +52,16 @@ claimDue(now, 50, 30s)
 
 예약을 서버 밖으로 꺼내야 서버가 내려가도 물품이 마감됩니다. 그래도 Redis가 비는 경우가 남아서, DB를 보고 다시 채우는 재동기화를 안전망으로 뒀습니다 ([서버 재시작 복구](실시간-경매-서버-재시작-복구)).
 
+<br>
+
 ## 지표
 
 | 지표 | 무엇 |
 | --- | --- |
 | `upbid.auction.close.backlog` | 큐에 밀린 예약 수 |
 | `upbid.auction.close.delay` | 예정 시각과 실제 실행 사이의 지연 |
+
+<br>
 
 ## 큐가 둘인 이유
 

@@ -2,9 +2,13 @@
 
 Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 노출하고, 노출 범위는 `ACTUATOR_EXPOSURE`로 조절합니다.
 
+<br>
+
 ## 커스텀 지표
 
 접두사를 전부 **`upbid.`**로 맞췄습니다. yaml 한 줄(`percentiles-histogram: upbid: true`)로 히스토그램을 한꺼번에 켤 수 있게 하려는 것입니다.
+
+<br>
 
 ### 입찰
 
@@ -16,6 +20,8 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 | `upbid.bid.commit` | 커밋 시간 |
 | `upbid.bid.lua.decisions` | Lua 판정 건수 |
 | `upbid.bid.lua.failures` | Lua 실패 건수 |
+
+<br>
 
 ### 입찰 영속화 (Redis Stream)
 
@@ -34,6 +40,8 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 
 > **이 묶음이 "Redis에는 들어갔는데 MySQL에 안 들어간 입찰"을 잡아냅니다.** `pending`과 `oldest.pending.age`가 올라가면 영속화가 밀리고 있다는 뜻입니다.
 
+<br>
+
 ### 마감
 
 | 지표 | 무엇 |
@@ -45,6 +53,8 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 | `upbid.auction.close.lock.wait` / `.hold` | 락 대기·유지 |
 | `upbid.auction.redis.seed.failures` | Seed 실패 |
 | `upbid.auction.result.cache` | 결과 조회 캐시 히트·미스 |
+
+<br>
 
 ### SSE
 
@@ -65,12 +75,16 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 | `upbid.sse.publish.failures` | 발행 실패 |
 | `upbid.sse.rejected` | 거절된 구독 |
 
+<br>
+
 ### 낙찰
 
 | 지표 | 무엇 |
 | --- | --- |
 | `upbid.deal.award` | 낙찰 권한 배정 |
 | `upbid.deal.candidate.insert` | 후보 생성 |
+
+<br>
 
 ### 시스템
 
@@ -79,6 +93,8 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 | `ProcessSwapMetrics` (`global/metrics/`) | 프로세스 스왑 사용량 |
 
 > 스왑 지표를 직접 만든 이유는 **Full GC 20.8초의 원인이 힙 일부가 스왑에 걸쳐 있던 것**이었기 때문입니다 ([Full GC가 앱을 20.8초 멈춘 문제](TS-Full-GC-멈춤)).
+
+<br>
 
 ## 기본 제공 지표 중 자주 보는 것
 
@@ -91,6 +107,8 @@ Actuator + `micrometer-registry-prometheus`입니다. `/actuator/prometheus`로 
 | `jvm_gc_pause` | GC 멈춤 |
 
 톰캣 지표를 보려면 `server.tomcat.mbeanregistry.enabled: true`가 필요합니다.
+
+<br>
 
 ## 히스토그램 설정
 
@@ -107,6 +125,8 @@ management:
 
 > **p95를 그래프 점들의 평균으로 내면 안 됩니다.** 구간 전체에 `histogram_quantile`을 한 번 계산해야 합니다. 자세한 규칙은 [측정 지표와 수집 방법](Performance-측정-지표)에 있습니다.
 
+<br>
+
 ## 태그
 
 태그는 카디널리티가 낮은 것만 붙였습니다. `itemId`나 `roomId`, `userId`는 값마다 시계열이 새로 생겨서 붙이지 않았습니다.
@@ -119,6 +139,8 @@ management:
 | 그 밖의 커스텀 지표 | **없음** | 이름으로만 구분합니다 |
 
 `event` 태그가 있어서 **마감이 쏜 알림만 따로 볼 수 있습니다.** 부하 측정에서 마감 소요를 쪼갤 때 이 태그로 갈랐습니다.
+
+<br>
 
 ## 임계값은 아직 안 정했습니다
 

@@ -28,10 +28,14 @@ backend/UpBid 개발환경 켜기.command
 
 처음 한 번은 macOS가 막을 수 있습니다. 그러면 Finder에서 **우클릭 > 열기**로 실행합니다. **Docker Desktop을 먼저 켜 둬야 합니다.**
 
+<br>
+
 ## 헷갈리기 쉬운 것 둘
 
 - **Gradle 진행률이 `80% EXECUTING`에서 안 움직이는 건 정상입니다.** 앱이 끝나지 않는 작업이라 100%가 될 일이 없습니다. 위에 `준비 완료`가 찍혔으면 다 뜬 것입니다
 - **Grafana는 측정을 돌리기 전까지 그래프가 비어 있습니다.** 접속은 되지만 그릴 숫자가 아직 없기 때문입니다
+
+<br>
 
 ## 손으로 띄우기
 
@@ -48,6 +52,8 @@ cd frontend && pnpm install && pnpm dev
 
 기본 포트는 백엔드 8080, 프론트 5173입니다. IntelliJ 실행 버튼이 기본으로 쓰는 값이라 옮기지 않았습니다. 부하 측정 환경만 18xxx 대역으로 떨어뜨렸습니다.
 
+<br>
+
 ## 끄기
 
 ```bash
@@ -55,6 +61,8 @@ docker compose down        # 중지 (데이터는 volume에 남음)
 ```
 
 > ⚠️ **`docker compose down -v`는 로컬 DB 데이터까지 완전히 삭제합니다.** 팀 규칙상 임의 실행을 금지합니다.
+
+<br>
 
 ## 설치가 필요한 것
 
@@ -66,11 +74,15 @@ docker compose down        # 중지 (데이터는 volume에 남음)
 | jq | `brew install jq` (측정 스크립트가 결과에서 숫자를 뽑습니다) |
 | Python 3 | `xcode-select --install` (보통 이미 있습니다) |
 
+<br>
+
 ## 주의할 점
 
 - **Redis는 런처가 띄우지 않습니다.** 기본값이 `localhost:6379`이므로 따로 띄워야 세션과 입찰이 동작합니다. 부하 측정 환경(`perf/docker-compose.perf.yml`)에는 Redis가 포함돼 있습니다
 - **로컬 DB에 Flyway 이력 테이블이 없으면** 기동이 거부됩니다. `application-local.yaml`이 `baseline-on-migrate: true`로 이걸 우회합니다 (#96)
 - 프론트를 안 띄워도 백엔드와 개발 콘솔은 동작합니다
+
+<br>
 
 ## API 문서 갱신
 

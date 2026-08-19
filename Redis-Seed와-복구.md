@@ -2,6 +2,8 @@
 
 > Redis에는 입찰 판정 상태와 마감 예약이 들어 있습니다. 둘 다 **원본은 MySQL**이라, 비어 있으면 DB를 읽어 다시 채웁니다.
 
+<br>
+
 ## 개요
 
 Redis가 비어 있는 상황이 세 가지입니다. **앱이 새로 뜰 때**, **Redis가 재시작됐을 때**, 그리고 **물품 시작은 커밋됐는데 그 뒤 Redis 쓰기가 실패했을 때**입니다. 셋 다 같은 원칙으로 처리합니다.
@@ -15,6 +17,8 @@ Redis가 비어 있는 상황이 세 가지입니다. **앱이 새로 뜰 때**,
 | 입찰 판정 상태(물품 Hash, 참여자 Set) | `AuctionRedisSeedRecoveryRunner` | `ApplicationReadyEvent`에 1회 | `@Scheduled` + ShedLock |
 | 마감과 알림 예약(ZSET) | `AuctionRecoveryRunner` | `ApplicationReadyEvent`에 1회 | 10초 주기 + ShedLock |
 
+<br>
+
 ## 구성
 
 | 항목 | 값 / 위치 | 설명 |
@@ -25,6 +29,8 @@ Redis가 비어 있는 상황이 세 가지입니다. **앱이 새로 뜰 때**,
 | 누락 복구 | `auction/store/AuctionRedisSeedRecoveryRunner` | 기동 시 1회 + 주기 실행 |
 | 예약 복구 | `auction/scheduler/AuctionRecoveryRunner` | 기동 시 1회 + 10초 주기 |
 | 분산 락 | ShedLock (`auction-redis-seed-recovery` 등) | 주기 실행만 걸립니다 |
+
+<br>
 
 ## 동작
 
@@ -43,6 +49,8 @@ Lua가 참여자 Set을 먼저 쓰고 물품 Hash를 마지막에 공개합니�
 Hash가 이미 있으면 Seed는 아무것도 하지 않고 `false`를 돌려줍니다. Redis의 최신 입찰 상태를 과거 DB 스냅샷으로 되돌리면 안 되기 때문입니다. 이것이 이 페이지에서 가장 중요한 규칙입니다.
 
 예약 쪽은 반대입니다. 마감 예약은 **덮어씁니다**. 예약 시각이 낡아 있는 경우를 고쳐야 하기 때문이고, 그렇게 정한 경위는 [자동 마감 멈춤](TS-자동-마감-멈춤)에 있습니다. 알림 예약은 앞으로 당겨질 일이 없어서 **없을 때만** 넣습니다.
+
+<br>
 
 ## 주의할 점
 

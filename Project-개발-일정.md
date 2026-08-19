@@ -2,6 +2,8 @@
 
 4주 동안 실제로 완료한 작업을 `dev` 머지 시점 기준으로 정리했습니다. 배포만을 위한 PR과 같은 내용을 다시 배포한 PR은 제외했습니다.
 
+<br>
+
 ## 1주차 · 기획과 개발 기반
 
 `07.20 ~ 07.26`
@@ -12,6 +14,8 @@
 - **협업 기반** — 역할 분배, Git 규칙과 Issue·PR 템플릿 준비
 
 기능 PR은 2주차부터 본격적으로 `dev`에 들어오기 시작했습니다.
+
+<br>
 
 ## 2주차 · 핵심 기능 연결
 
@@ -38,6 +42,8 @@
 
 </details>
 
+<br>
+
 ## 3주차 · MVP 완성과 기능 보강
 
 `08.03 ~ 08.09`
@@ -60,6 +66,8 @@
 | 성능 측정 | [#245 부하 측정 환경](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/245) |
 
 </details>
+
+<br>
 
 ## 4주차 · 안정화와 성능 개선
 
@@ -87,6 +95,8 @@
 
 </details>
 
+<br>
+
 ## 08.17 · 일정 이후 마무리
 
 - **복구 보강** — Redis Seed 자동 복구, AOF 검증과 시각 기준 통일
@@ -100,6 +110,8 @@
 [#360 Seed 자동 복구](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/360) · [#353 Stream 처리량](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/353) · [#365 실시간 이벤트 발행](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/365) · [#368 AOF 복구 검증](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/368) · [#372 Redis 시각](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/372) · [#375 프론트 버그](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/375) · [#377 마감·Stream 버그](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/377) · [#379 방 종료 버그](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/379) · [#376 README](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/376)
 
 </details>
+
+<br>
 
 ## 관련 기록
 

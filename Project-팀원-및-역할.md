@@ -12,6 +12,8 @@
 
 처음 나눈 도메인 역할에 프로젝트를 진행하며 맡은 작업을 더해 정리했습니다. 아래 PR은 각 작업의 흐름을 확인하기 좋은 대표 사례입니다.
 
+<br>
+
 ## 대표 기술 문제 한눈에 보기
 
 | 팀원 | 대표 문제 1 | 대표 문제 2 |
@@ -24,11 +26,13 @@
 
 아래 항목은 PR 작성 이력과 기술 문서에서 확인되는 판단만 같은 형식으로 정리했습니다. 공동 설계 영역을 한 사람의 단독 결정으로 표현하지 않고, 구현 목록보다 **어떤 문제에서 어떤 선택을 했고 무엇으로 확인했는지**에 초점을 맞췄습니다.
 
+<br>
+
 ## 팀원별 대표 기술 문제
 
 ### 기승민
 
-#### 대표 문제 1 — 재시작·다중 인스턴스에서도 마감 예약을 잃지 않는 방법
+#### 대표 문제 1 (재시작·다중 인스턴스에서도 마감 예약을 잃지 않는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -38,7 +42,7 @@
 | 검증 결과 | 로컬 2개 인스턴스에서 기존에는 물품 12개가 모두 중복 마감됐지만 전환 후 중복 마감이 0개였습니다. 큐 Key 삭제 뒤 재시작 복구, Redis 30초 중단 뒤 밀린 알림 복구도 확인했습니다. |
 | PR / Discussion | [마감 예약 문서](실시간-경매-마감-예약과-스케줄링) · [PR #306](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/306) · [PR #317](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/317) |
 
-#### 대표 문제 2 — 성능 측정값을 신뢰할 수 있는 조건과 JVM 정지 원인 판별
+#### 대표 문제 2 (성능 측정값을 신뢰할 수 있는 조건과 JVM 정지 원인 판별)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -48,9 +52,11 @@
 | 검증 결과 | SSE 400개를 60분 유지한 실험으로 단순 연결 누수 가설을 기각했고, 13.8시간 추적과 호스트 스왑 지표로 20.8초 Full GC의 조건을 좁혔습니다. 설정이 실제 배포에 없던 비교값은 공개 문서에서도 무효 처리했습니다. |
 | PR / Discussion | [부하 테스트 전략](Performance-부하-테스트-전략) · [JVM 메모리·GC](Performance-JVM-메모리-GC) · [PR #245](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/245) · [Discussion #394](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/discussions/394) |
 
+<br>
+
 ### 김원기
 
-#### 대표 문제 1 — 마감 이후 낙찰 후보·차순위 거래를 일관되게 이어가는 방법
+#### 대표 문제 1 (마감 이후 낙찰 후보·차순위 거래를 일관되게 이어가는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -60,7 +66,7 @@
 | 검증 결과 | MySQL Testcontainers와 서비스 테스트로 동일 입찰자의 최고가 한 행, 연속 순위, 탈퇴자 제외, 중복 award 방지와 차순위 승계를 검증했습니다. `READ COMMITTED` 적용 전후에는 후보 5명 기준 `bids`·`users`의 공유 레코드 락이 6개씩 걸리던 상태가 0개가 되는 것도 확인했습니다. |
 | PR / Discussion | [낙찰 후보와 거래](Database-낙찰-후보와-거래) · [PR #43](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/43) · [PR #257](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/257) |
 
-#### 대표 문제 2 — 조회 폭주에 캐시를 어디까지 적용할지 결정하는 방법
+#### 대표 문제 2 (조회 폭주에 캐시를 어디까지 적용할지 결정하는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -70,9 +76,11 @@
 | 검증 결과 | 로컬 초당 1,600요청에서 방 조회 p95가 191.0ms에서 160.7ms, MySQL CPU 최대가 51.2%에서 35.2%로 낮아졌습니다. 배포에서는 초당 300요청까지 p95가 약 21ms라 현재 병목이 아님을 확인했고, Redis 단절 지연은 5.05초에서 0.01초로 줄였습니다. |
 | PR / Discussion | [결과 조회 캐싱 전후](Performance-결과-조회-캐싱) · [Issue #320](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/issues/320) · [PR #331](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/331) |
 
+<br>
+
 ### 정우재
 
-#### 대표 문제 1 — 다중 서버에서 로그인 세션을 안전하게 공유하는 방법
+#### 대표 문제 1 (다중 서버에서 로그인 세션을 안전하게 공유하는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -82,7 +90,7 @@
 | 검증 결과 | 직렬화 왕복에서 `PendingSignup`이 `LinkedHashMap`이 아니라 원래 타입과 값으로 복원되는지 확인했습니다. 인터셉터 테스트로 공개 API의 세션 조회 생략과 선택적 사용자 주입 세 경우를 각각 검증했습니다. |
 | PR / Discussion | [Redis Session 전환](인메모리-세션에서-Redis-Session으로-전환) · [PR #321](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/321) |
 
-#### 대표 문제 2 — 여러 서버의 비로그인 시청자까지 실시간 집계하는 방법
+#### 대표 문제 2 (여러 서버의 비로그인 시청자까지 실시간 집계하는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -92,9 +100,11 @@
 | 검증 결과 | 실제 Redis 테스트에서 두 서버의 값을 합산하고 감소·만료·방 종료를 처리하는지 확인했습니다. 로컬 동시 구독 테스트에서는 16개 스레드로 64개 연결을 만들어 집계가 64와 일치했고, 죽은 연결이 heartbeat 뒤 제거되는 것도 검증했습니다. 전체 팬아웃 성능의 공개 비교값은 아직 없어 기능·정합성 테스트 결과로만 표현했습니다. |
 | PR / Discussion | [SSE 참여자 수 집계](경매방-참여자-수-집계) · [PR #344](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/344) · [PR #362](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/362) |
 
+<br>
+
 ### 최서지
 
-#### 대표 문제 1 — 재연결·서버 이동에도 SSE 이벤트 순서를 복구하는 방법
+#### 대표 문제 1 (재연결·서버 이동에도 SSE 이벤트 순서를 복구하는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -104,7 +114,7 @@
 | 검증 결과 | 실제 Redis 통합 테스트에서 구독 인스턴스 두 개가 같은 이벤트 ID를 받는지 확인했습니다. 16개 스레드가 각 20건씩 동시에 발행한 320개 이벤트도 도착 ID가 정렬된 상태를 유지했고, 새 인스턴스가 같은 replay 버퍼를 읽었습니다. |
 | PR / Discussion | [SSE 이벤트 복구](SSE-이벤트-복구) · [멀티 인스턴스 전파](실시간-통신-멀티-인스턴스-전파) · [PR #254](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/254) · [PR #312](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/312) |
 
-#### 대표 문제 2 — 느린 SSE 구독자를 격리하면서 유실을 복구하는 방법
+#### 대표 문제 2 (느린 SSE 구독자를 격리하면서 유실을 복구하는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -114,9 +124,11 @@
 | 검증 결과 | 테스트로 죽은 Emitter가 섞여도 나머지 구독자가 전송을 계속 받는지, 같은 Emitter의 순서와 queue 유실 알림이 유지되는지 확인했습니다. 별도 팬아웃 성능 비교 결과는 공개 Wiki에 없으므로 처리량 개선 수치는 주장하지 않았습니다. |
 | PR / Discussion | [PR #330](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/330) · [PR #363](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/363) · [PR #390](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/390) |
 
+<br>
+
 ### 최한기
 
-#### 대표 문제 1 — Hot Item 입찰 판정을 DB 락 밖으로 옮기면서 영속성을 지키는 방법
+#### 대표 문제 1 (Hot Item 입찰 판정을 DB 락 밖으로 옮기면서 영속성을 지키는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -126,7 +138,7 @@
 | 검증 결과 | 단위·통합 테스트로 동시 Lua 판정, 같은 requestId 재시도의 단일 Stream·DB 반영, 커밋 후 ACK 전 종료 복구와 늦게 도착한 낮은 입찰의 현재가 역전을 막았습니다. 배포 2시간 소크에서는 입찰 API p95 7ms, 5xx·Stream 처리 실패·격리 0건과 입찰 성공 49,276건을 기록했습니다. |
 | PR / Discussion | [Lua 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰) · [Stream 영속화](실시간-경매-Redis-Stream-입찰-영속화) · [PR #337](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337) · [PR #352](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/352) |
 
-#### 대표 문제 2 — HTTP·SSE 순서가 바뀌어도 라이브 화면을 수렴시키는 방법
+#### 대표 문제 2 (HTTP·SSE 순서가 바뀌어도 라이브 화면을 수렴시키는 방법)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -135,6 +147,8 @@
 | 구현 | Live Snapshot DTO·조회 서비스, Redis-first SSE payload의 revision·비식별 리더보드 key와 프론트 이벤트 버퍼·병합 로직을 백엔드와 화면에 함께 연결했습니다. |
 | 검증 결과 | 백엔드 테스트로 Snapshot 조회가 DB 커넥션을 점유하지 않는 경계와 SSE payload 계약을 확인했습니다. 프론트 순수 로직 테스트로 HTTP/SSE 순서 역전, 중복·누락 revision, 재조회 응답 병합과 최근 이벤트 중복 제거를 검증했습니다. 브라우저 E2E는 아직 없어 남은 검증 범위로 표시했습니다. |
 | PR / Discussion | [프론트엔드 아키텍처](Architecture-Frontend) · [PR #388](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/388) · [PR #392](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/392) |
+
+<br>
 
 ## 역할을 나눈 과정
 
@@ -153,13 +167,17 @@
 - **B의 범위가 좁아 보였습니다.** 다른 방과 연결되는 문제와 연결이 끊겼을 때의 복구까지 포함하면 충분하다고 정리했고, 실제로 이 부분이 [실시간 통신](SSE-도입-이유) 전체가 됐습니다
 - **DB 조회 최적화는 각 담당자가 맡고, E는 Redis 전담**으로 갔습니다
 
+<br>
+
 ## 페어 프로그래밍
 
-우재와 서지는 B+E를 페어로 진행했습니다. 회고에서 정리한 방식입니다. ([스크럼 07.29](스크럼-2026-07-29), [데일리 스크럼 — 2026.07.30](스크럼-2026-07-30))
+우재와 서지는 B+E를 페어로 진행했습니다. 회고에서 정리한 방식입니다. ([스크럼 07.29](스크럼-2026-07-29), [데일리 스크럼 2026.07.30](스크럼-2026-07-30))
 
 - 설계는 같이하고 구현은 나눈 뒤 하나의 코드로 합친다
 - 공부는 각자 하고, 설계를 같이하는 데 집중한다
 - 설계 흐름 정도는 미리 준비해 온다. 와서 생각하지 않는다
+
+<br>
 
 ## 그레이 영역은 어떻게 정했나
 

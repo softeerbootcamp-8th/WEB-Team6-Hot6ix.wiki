@@ -2,11 +2,15 @@
 
 > 대시보드가 둘입니다. **부하 측정용**(Prometheus)과 **로그 조회용**(Loki)이고, 둘 다 저장소에 커밋돼 있어서 다섯 명이 같은 화면을 봅니다.
 
+<br>
+
 ## 개요
 
 대시보드를 각자 만들면 화면이 달라져서 숫자를 합칠 수 없습니다. 그래서 **한 명이 만들어 커밋하고 provisioning으로 자동 적용**합니다(`backend/perf/grafana/`). 로컬에서는 `docker-compose.perf.yml`이, 배포 측정에서는 측정 EC2의 스택이 같은 파일을 읽습니다.
 
 접속은 로컬 `http://localhost:13000`, 측정 EC2는 **SSH 터널**로만 봅니다(`ssh upbid-perf`가 13000을 같이 붙입니다). 포트를 인터넷에 열지 않습니다.
+
+<br>
 
 ## 구성
 
@@ -16,6 +20,8 @@
 | 로그 | `perf/grafana/dashboards/upbid-logs.json` | 「Upbid 로그」. 레벨별 로그량과 ERROR 로그, 전체 로그 |
 | 데이터소스 | `perf/grafana/provisioning/` | Prometheus와 Loki |
 | 스크랩 대상 | `perf/prometheus.yml`, `prometheus.prod.yml` | 배포 대상 IP는 커밋하지 않고 `targets.yml`로 뺍니다 |
+
+<br>
 
 ## 동작
 
@@ -32,6 +38,8 @@
 | 메모리 | 메모리와 스왑, Full GC 정지 | 멈춤이 났나 |
 
 로그 대시보드는 위에서 아래로 좁혀 갑니다. 상단 stat 셋(에러/경고/요청)으로 규모를 보고, 레벨별 로그량에서 튄 구간을 고른 뒤, **ERROR 로그 패널**(슬랙으로 나간 것과 같은 것)을 봅니다. 그래도 모르겠으면 전체 로그 패널에 같은 레벨과 검색어가 그대로 걸린 채로 내려갑니다.
+
+<br>
 
 ## 주의할 점
 

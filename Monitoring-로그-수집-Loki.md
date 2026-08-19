@@ -1,4 +1,4 @@
-# 로그 수집 — Loki
+# 로그 수집 (Loki)
 
 ## 구조
 
@@ -12,6 +12,8 @@ implementation 'com.github.loki4j:loki-logback-appender:2.0.0'
 
 > 로그를 측정 EC2의 Loki로 보낸다 (이슈 #332). 앱이 직접 보내는 방식이라 앱 서버에 수집기 컨테이너를 띄우지 않는다 — **여유 메모리가 214MB뿐이라 그럴 자리가 없다.**
 
+<br>
+
 ## 켜고 끄기
 
 `logback-spring.xml`이 `springProperty`로 `app.logging.loki.url`을 읽어 갑니다.
@@ -22,6 +24,8 @@ implementation 'com.github.loki4j:loki-logback-appender:2.0.0'
 | `LOKI_URL` + `SPRING_PROFILES_ACTIVE`에 `loki` | 로그가 나갑니다 |
 
 > **두 값을 모두 설정해야 로그가 전송됩니다.** 측정 EC2에서 Loki가 준비된 뒤 URL을 설정합니다. **연결할 수 없는 주소를 설정하면 애플리케이션 기동이 실패할 수 있습니다.**
+
+<br>
 
 ## 로그 레벨
 
@@ -35,6 +39,8 @@ perf에서 내리는 이유는 `DomainEventSseListener`가 입찰 1건마다 한
 
 local에서 `debug`인 이유는 자주 발생하는 정상 동작(SSE 연결·종료, 마감 건너뜀)을 개발 중에 그대로 보기 위해서입니다. prod는 info라 조용합니다.
 
+<br>
+
 ## 요청 추적
 
 로그 패턴에 traceId가 들어갑니다.
@@ -47,12 +53,16 @@ logging:
 
 자세한 내용은 [요청 추적 — traceId](Monitoring-요청-추적-traceId)에 있습니다.
 
+<br>
+
 ## 관련 필터
 
 | 무엇 | 파일 |
 | --- | --- |
 | 접근 로그 | `global/logging/AccessLogFilter.java` |
 | traceId 주입 | `global/logging/TraceIdFilter.java` |
+
+<br>
 
 ## 라벨
 
@@ -68,6 +78,8 @@ logging:
 
 > **라벨은 줄바꿈으로 나눕니다. 쉼표가 아닙니다.** loki4j 2.0의 기본 `pairSeparator`가 `regex:\n|\r`라, 한 줄에 쉼표로 이어 쓰면 기동할 때 예외가 나고 앱이 뜨지 않습니다. 들여쓰기도 키에 섞이므로 왼쪽에 붙여 씁니다.
 
+<br>
+
 ## 자주 쓰는 LogQL
 
 ```
@@ -81,6 +93,8 @@ sum(count_over_time({app="upbid", level="ERROR"}[5m]))      5분간 에러 수
 ```
 
 `host` 라벨을 붙이면 인스턴스별로 가릴 수 있습니다(`{app="upbid", host="..."}`).
+
+<br>
 
 ## 앱을 지키는 자리
 

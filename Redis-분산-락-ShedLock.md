@@ -1,10 +1,12 @@
-# 분산 락 — ShedLock
+# 분산 락 (ShedLock)
 
 ## 왜 필요한가
 
 배경 작업이 여러 인스턴스에서 동시에 돌면 같은 일을 두 번 합니다. 낙찰 후보를 두 번 만들거나, 같은 방을 두 번 닫거나, 같은 Stream 레코드를 두 번 저장하게 됩니다.
 
 ShedLock은 **한 tick에 한 인스턴스만 실행되게** 잠급니다. 락 저장소로 Redis를 씁니다 (`shedlock-provider-redis-spring`).
+
+<br>
 
 ## 잠근 작업
 
@@ -14,7 +16,9 @@ ShedLock은 **한 tick에 한 인스턴스만 실행되게** 잠급니다. 락 �
 | Redis Seed 복구 | `auction-redis-seed-recovery` | 2s | 5m |
 | 경매방 유휴 자동 종료 | `auction-room-idle-close` | 30s | 10m |
 | 낙찰 권한 복구 | `award-recovery` | 30s | 10m |
-| 입찰 Stream 영속화 | (`BidStreamConsumer`) | — | `BID_STREAM_LOCK_AT_MOST_FOR` (기본 60s) |
+| 입찰 Stream 영속화 | (`BidStreamConsumer`) | - | `BID_STREAM_LOCK_AT_MOST_FOR` (기본 60s) |
+
+<br>
 
 ## 두 값의 의미
 
@@ -27,6 +31,8 @@ ShedLock은 **한 tick에 한 인스턴스만 실행되게** 잠급니다. 락 �
 
 > Stream 단건 DB 트랜잭션의 최대 처리시간보다 길어야 한다. 운영 실측 뒤 조정한다.
 
+<br>
+
 ## 지연 큐와의 차이
 
 ShedLock과 [지연 큐](Redis-마감-예약-지연-큐)는 역할이 다릅니다.
@@ -38,9 +44,13 @@ ShedLock과 [지연 큐](Redis-마감-예약-지연-큐)는 역할이 다릅니�
 
 폴러 자체는 여러 인스턴스가 동시에 돌아도 됩니다. 지연 큐가 건 단위로 갈라 주기 때문입니다. 반면 재동기화처럼 테이블 전체를 스캔하는 작업은 여러 대가 같이 돌 이유가 없어 ShedLock으로 하나만 돌립니다.
 
+<br>
+
 ## 락을 못 잡으면 건너뜁니다
 
 기다리지 않고 그 tick을 그냥 넘깁니다. ShedLock은 락을 못 잡으면 메서드를 실행하지 않고 바로 돌아옵니다. 주기 작업이라 다음 tick에 다시 시도하면 되고, 기다리면 그 스레드가 묶여 다른 주기 작업까지 밀립니다.
+
+<br>
 
 ## 걸어 둔 락
 
@@ -50,13 +60,15 @@ ShedLock과 [지연 큐](Redis-마감-예약-지연-큐)는 역할이 다릅니�
 | `auction-redis-seed-recovery` | 진행 중 물품 Redis Seed 복구 | 2s | 5m |
 | `auction-room-idle-close` | 12시간 방치된 방 자동 종료 | 30s | 10m |
 | `award-recovery` | 낙찰 후보 생성 복구 | 30s | 10m |
-| 입찰 Stream 컨슈머 | Stream을 MySQL에 반영 | — | `BID_STREAM_LOCK_AT_MOST_FOR` 기본 60s |
+| 입찰 Stream 컨슈머 | Stream을 MySQL에 반영 | - | `BID_STREAM_LOCK_AT_MOST_FOR` 기본 60s |
 
 `lockAtLeastFor`는 실행 주기보다 짧아야 합니다. 주기와 같거나 길면 다음 tick이 제 락에 막혀 건너뛰고, 주기를 줄여도 그만큼 안 돕니다. 재동기화를 60초에서 10초로 당길 때 이 값도 2초로 같이 내렸습니다.
 
 폴러에는 락을 걸지 않습니다. 마감과 알림 폴러는 여러 인스턴스가 같이 돌아도 됩니다. 지연 큐가 건 단위로 갈라 주기 때문입니다. 락이 필요한 것은 **테이블 전체를 스캔하는 작업**입니다.
 
 기동 복구에도 안 겁니다. 서버마다 뜰 때 한 번씩만 돌고 멱등이라 겹쳐도 결과가 같습니다.
+
+<br>
 
 ## 락 획득 실패는 지표로 안 남습니다
 

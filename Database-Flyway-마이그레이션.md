@@ -13,6 +13,8 @@
 - 엔티티와 API 구조가 안정되면서 변경 이력을 SQL로 남길 수 있는 시점이 됐습니다
 - 운영 중 예기치 않은 재시작이 발생하면, 계획한 배포가 아니어도 `create`가 실행돼 데이터가 사라졌습니다
 
+<br>
+
 ## 지금 설정
 
 ```yaml
@@ -24,6 +26,8 @@ spring:
 
 스키마는 Hibernate가 아니라 Flyway가 만듭니다. 엔티티를 바꾸면 `src/main/resources/db/migration`에 `V{다음번호}__{설명}.sql`을 직접 추가해야 합니다.
 
+<br>
+
 ## 마이그레이션 목록
 
 | 파일 | 내용 |
@@ -33,6 +37,8 @@ spring:
 | `V3__add_bid_request_id.sql` | `bids.request_id` (입찰 멱등 키) |
 | `V4__add_auction_items_status_end_at_index.sql` | `auction_items(status, end_at)` 인덱스 (#335) |
 
+<br>
+
 ## V1을 손으로 쓰지 않은 이유
 
 주석 그대로입니다.
@@ -41,6 +47,8 @@ spring:
 >
 > `FKrst179ldcyphob14adwxf1u2g` 같은 제약 이름은 Hibernate가 지은 것인데, 운영에 그 이름으로 이미 있으므로 바꾸지 않는다. **바꾸면 운영과 새로 만드는 DB의 이름이 갈린다.**
 
+<br>
+
 ## 테스트도 같은 마이그레이션을 쓴다
 
 `src/test/resources`에 yaml이 없어서 Testcontainers 테스트가 `application.yaml`을 그대로 읽습니다. 그래서 **마이그레이션이 엔티티와 어긋나면 CI가 잡습니다.** `AbstractMySqlContainerTest`가 빈 컨테이너를 띄우므로 V1부터 다 돕니다.
@@ -48,6 +56,8 @@ spring:
 > 마이그레이션이 CI에서 검증되는 유일한 수단입니다. 테스트만 `ddl-auto`로 남기면 깨진 걸 배포할 때 처음 알게 됩니다.
 
 `@DataJpaTest` 슬라이스는 Flyway 자동설정을 기본으로 안 켜므로 `spring-boot-starter-flyway-test`를 의존성에 넣었습니다.
+
+<br>
 
 ## 로컬 baseline
 
@@ -62,6 +72,8 @@ spring:
 
 > 쓰던 로컬 DB에는 `create`가 만든 테이블만 있고 이력 테이블이 없다. 없으면 Flyway가 기동을 거부해서 **팀원 전원이 로컬 DB를 지워야 한다** (#96).
 
+<br>
+
 ## 의존성
 
 Boot 4는 자동 설정도 별도 모듈로 제공하므로 `flyway-core`만 추가하면 Flyway가 자동 구성되지 않습니다. Flyway 10부터는 DB별 지원 모듈도 분리되어 `flyway-mysql`이 없으면 MySQL을 지원하지 않습니다.
@@ -70,6 +82,8 @@ Boot 4는 자동 설정도 별도 모듈로 제공하므로 `flyway-core`만 추
 implementation 'org.springframework.boot:spring-boot-starter-flyway'
 implementation 'org.flywaydb:flyway-mysql'
 ```
+
+<br>
 
 ## 관련 트러블슈팅
 

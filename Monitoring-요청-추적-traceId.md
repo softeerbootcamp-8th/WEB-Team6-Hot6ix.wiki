@@ -1,8 +1,10 @@
-# 요청 추적 — traceId
+# 요청 추적 (traceId)
 
 ## 왜 필요한가
 
 5xx Slack 알림을 붙였는데 **알림을 받아도 로그에서 그 요청을 찾을 방법이 없었습니다.** 8월 4일 전수조사에서 기록된 항목입니다.
+
+<br>
 
 ## 구조
 
@@ -21,6 +23,8 @@ flowchart LR
 | traceId 발급·주입 | `global/logging/TraceIdFilter.java` |
 | 접근 로그 | `global/logging/AccessLogFilter.java` |
 
+<br>
+
 ## 로그 패턴
 
 ```yaml
@@ -31,11 +35,15 @@ logging:
 
 traceId 앞 **8자리**만 찍습니다. 한 줄이 길어지는 것보다 눈으로 대조할 수 있는 길이가 낫다고 봤습니다.
 
+<br>
+
 ## 쓰는 법
 
 1. Slack 알림에서 traceId를 복사합니다
 2. Grafana의 Loki에서 그 값으로 검색합니다
 3. 그 요청이 지나간 로그가 전부 나옵니다
+
+<br>
 
 ## 응답 헤더로도 내려갑니다
 
@@ -50,6 +58,8 @@ response.setHeader(TRACE_ID_HEADER, traceId);
 
 필터 순서가 `HIGHEST_PRECEDENCE`입니다. 다른 필터가 남기는 로그에도 traceId가 붙게 하려는 것입니다. 그리고 `finally`에서 MDC를 지웁니다. 톰캣이 스레드를 재사용하므로 지우지 않으면 다음 요청 로그에 이전 traceId가 남습니다.
 
+<br>
+
 ## 요청 스레드를 벗어나면 붙지 않습니다
 
 MDC는 스레드에 매인 값이라, **요청 스레드 밖에서 도는 것에는 traceId가 없습니다.**
@@ -61,6 +71,8 @@ MDC는 스레드에 매인 값이라, **요청 스레드 밖에서 도는 것에
 | 입찰 Stream 컨슈머, 마감 폴러, 재동기화 | **없습니다** |
 
 그래서 입찰 한 건을 끝까지 한 값으로 따라갈 수 없습니다. 입찰 API 응답까지는 traceId로 묶이지만, 그 뒤 MySQL 반영과 SSE 전파는 다른 스레드에서 돌아 별도로 찾아야 합니다. 이 구간은 `requestId`(멱등 키)와 `itemId`로 잇습니다. → [주요 데이터 흐름](Architecture-주요-데이터-흐름)
+
+<br>
 
 ## SSE 구독 요청은 접근 로그에서 빠집니다
 
