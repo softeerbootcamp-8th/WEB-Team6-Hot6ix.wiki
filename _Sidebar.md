@@ -66,7 +66,6 @@
 - [입찰](Database-입찰)
 - [낙찰 후보와 거래](Database-낙찰-후보와-거래)
 - [인덱스 설계](Database-인덱스-설계)
-- [Soft Delete 정책](Database-Soft-Delete-정책)
 
 **📊 성능 측정**
 
