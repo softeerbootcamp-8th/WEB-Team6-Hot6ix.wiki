@@ -34,7 +34,7 @@ CD가 배포하는 건 앱 컨테이너뿐입니다. 서버를 손으로 고쳤�
 
 | 항목 | 값 | 왜 |
 | --- | --- | --- |
-| `worker_processes` | `auto` (앱 EC2 2 vCPU라 실질 2) | - |
+| `worker_processes` | `auto` (앱 EC2 2 vCPU라 실질 2) | — |
 | `worker_connections` | `4096` | 2026-08-11에 손으로 넣음 |
 | `upstream keepalive` | `128`, `keepalive_timeout 15s` | 2026-08-11에 손으로 넣음 |
 | `keepalive_timeout` 15초 | 톰캣 기본 keep-alive(20초)보다 짧게 | 15초 초과 시 톰캣이 먼저 닫은 커넥션에 요청을 보내 간헐적 502 |

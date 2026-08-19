@@ -13,7 +13,7 @@
 | 실시간 상태 | Redis 8.10 | 자체 호스팅 EC2 (자체 서명 인증서 + TLS, AOF) |
 | 파일 | 상품, 프로필 이미지 등 | S3 `upbid-bucket` (presigned URL 업로드, CloudFront 없이 직접 서빙) |
 | 관측 | Prometheus, Grafana, Loki | 측정용 EC2 (프라이빗 서브넷, 배스천을 NAT로 사용) |
-| 외부 | 카카오 OAuth, NCP SENS(SMS), Slack Webhook | - |
+| 외부 | 카카오 OAuth, NCP SENS(SMS), Slack Webhook | — |
 
 **도메인은 진입점이 둘로 나뉩니다.** `api.upbid.store`는 백엔드로, 배스천의 Nginx가 Let's Encrypt 인증서로 TLS를 종단하고 프라이빗 서브넷의 앱 EC2로 프록시합니다. `www.upbid.store`/`upbid.store`는 프론트로, TLS 종단과 정적 파일 서빙을 CloudFront가 맡고 배스천 Nginx는 리다이렉트만 처리합니다.
 
