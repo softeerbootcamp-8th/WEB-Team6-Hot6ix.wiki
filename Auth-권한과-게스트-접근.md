@@ -13,6 +13,8 @@
 
 Filter는 요청이 어떤 컨트롤러 메서드로 매핑되는지 알 수 없습니다. Interceptor는 `preHandle()`에서 `handler`를 `HandlerMethod`로 캐스팅하면 메서드 어노테이션을 읽을 수 있습니다. 이후 어노테이션 기반으로 접근 정책을 표현하려면 `HandlerMethod` 접근이 필수였기 때문에 Interceptor를 선택했습니다.
 
+<br>
+
 ## 2. @LoginUserId — 세션에서 userId 주입
 
 `AuthInterceptor`를 붙이고 나서, 세션에서 꺼낸 userId를 컨트롤러에 전달하는 방법이 필요했습니다.
@@ -44,6 +46,8 @@ ResponseEntity<...> getMyPage(@LoginUserId Long userId, ...);
 ```
 
 `AuthInterceptor`가 세션에서 userId를 꺼내 `request` 속성에 저장해두고, `ArgumentResolver`는 그 값을 읽어 파라미터로 주입합니다. 세션을 두 번 조회하지 않습니다.
+
+<br>
 
 ## 3. @GuestAllowed — 비회원 접근 허용
 
@@ -101,74 +105,6 @@ ResponseEntity<...> getRoomWithContext(@LoginUserId Long userId, ...);
   → request attribute에서 userId 꺼내 주입
     (attribute 없으면 null 주입)
 ```
-
----
-
-[← 위키 홈으로](Home)
-
-
-
----
-
-# 권한과 게스트 접근
-
-
-## 두 개의 어노테이션
-
-| 어노테이션 | 의미 |
-| --- | --- |
-| `@LoginUser` | 로그인한 회원을 주입받습니다 |
-| `@GuestAllowed` | 비로그인도 허용합니다 |
-
-> 처음에 `@AuthRequired`와 `@GuestAllowed` 중 무엇으로 할지 고민했고, **기본을 "로그인 필요"로 두고 예외만 표시하는** 쪽을 골랐습니다. 빠뜨렸을 때 열리는 것이 아니라 닫히는 방향이라 안전합니다.
-
-## 게스트가 할 수 있는 것
-
-| 동작 | 게스트 |
-| --- | --- |
-| 공유 링크로 경매방 조회 | ✅ |
-| 물품 목록·상세 조회 | ✅ |
-| SSE 구독 (실시간 화면 보기) | ✅ |
-| **입찰** | ❌ 로그인 필요 |
-| 참여자로 기록 | ❌ |
-
-비로그인 사용자는 경매방과 물품을 조회하고 SSE를 구독할 수 있지만, 입찰할 때는 로그인해야 합니다.
-
-비로그인 유저에게 게스트 프로필은 주지 않습니다. 내부에서 상호작용하는 것이 없기 때문입니다.
-
-## 입찰에 필요한 조건
-
-로그인만으로는 부족합니다.
-
-| 조건 | 위반 시 |
-| --- | --- |
-| 로그인 | 401 |
-| 경매방 입장 약관 동의 | `TERMS_NOT_AGREED` (7008, 403) |
-| 판매자 본인이 아닐 것 | `SELLER_CANNOT_BID` (7007, 403) |
-
-약관 동의는 `auction_participants`에 `agreed_at`과 `terms_version`으로 남습니다.
-
-## 공개 URL은 숫자 PK가 아니다
-
-경매방 공개 조회는 `auction_room_id`가 아니라 **`share_code`**(varchar 32)로 합니다. 숫자 PK를 그대로 노출하면 남의 경매방을 순서대로 열어 볼 수 있기 때문입니다 (이슈 #167 / PR #196).
-
-## 프론트는 권한을 보장하지 않는다
-
-루트 `CLAUDE.md`에 적힌 원칙입니다.
-
-> 프론트는 화면 제어만으로 권한을 보장하지 않고, **백엔드는 실제 권한을 검증한다.**
-
-버튼을 숨기는 것은 UX이고, 실제 차단은 서버에서 합니다.
-
-## 다른 도메인 엔티티를 조회할 때
-
-`BaseEntity`를 상속하는(soft delete를 지원하는) 엔티티를 단순 `findById`로 조회하면 **탈퇴·삭제된 행도 걸립니다.** 예를 들어 탈퇴한 회원의 userId로도 등록이 됩니다.
-
-그래서 `findByXxxAndDeletedAtIsNull` 같은 쿼리 메서드를 씁니다.
-
-## 추가 확인 대상
-
-판매자 전용 엔드포인트의 구분 방식과 SSE 구독 중 세션이 만료됐을 때의 동작은 이 문서의 범위에 포함되지 않았습니다.
 
 ---
 
