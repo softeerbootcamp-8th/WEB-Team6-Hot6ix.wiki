@@ -7,7 +7,7 @@
 
 **🏗️ 아키텍처**
 
-- [전체 시스템 구조](Architecture-전체-시스템-아키텍처)
+- [전체 시스템 구조](전체-시스템-아키텍처)
 - [백엔드 구조](Architecture-Backend)
 - [프론트엔드 구조](Architecture-Frontend)
 - [도메인 모델과 ERD](Architecture-도메인-모델과-ERD)
