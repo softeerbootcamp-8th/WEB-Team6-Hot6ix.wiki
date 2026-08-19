@@ -144,7 +144,16 @@ sse-dispatch-1
 
 ### Queue가 사용하는 메모리
 
-(표 삽입)
+Emitter당 Queue(SubmissionPublisher, capacity=128)와 Subscriber 객체가 차지하는 메모리를 직접 측정했습니다. (Java 21, 5,000개 기준)
+
+| 연결 수 | Queue 메모리 |
+|:-------:|:-----------:|
+| 1,000   | ~1 MB       |
+| 10,000  | ~7 MB       |
+| 100,000 | ~74 MB      |
+
+연결당 약 0.8 KB 수준으로, Queue와 Subscriber 자체가 차지하는 메모리는 매우 작았습니다. 따라서 Emitter별 Queue를 도입하더라도 Queue 객체 자체가 메모리 병목이 되지는 않는다고 판단했습니다.
+
 
 <br>
 
