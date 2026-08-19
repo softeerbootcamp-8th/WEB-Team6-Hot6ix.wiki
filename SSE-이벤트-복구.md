@@ -1,6 +1,5 @@
-# SSE 이벤트 복구
 
-<img width="1208" height="659" alt="event" src="https://github.com/user-attachments/assets/21632746-aa6b-43b4-a312-b86ed7679f56" />
+<img width="800" alt="event" src="https://github.com/user-attachments/assets/21632746-aa6b-43b4-a312-b86ed7679f56" />
 
 
 잠깐 네트워크가 끊겼다 재연결 되었을 때, 리더보드와 알림 로그가 맞지 않는 현상을 발견했습니다.
