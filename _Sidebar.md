@@ -43,7 +43,6 @@
 **🧠 Redis**
 
 - [도입 배경](Redis-도입-배경)
-- [Key 설계](Redis-Key-설계)
 - [자료구조 선택](Redis-자료구조-선택)
 - [Seed와 복구](Redis-Seed와-복구)
 - [마감 예약 지연 큐](Redis-마감-예약-지연-큐)
@@ -63,12 +62,10 @@
 **💾 데이터베이스**
 
 - [MySQL 스키마](Database-MySQL-스키마)
-- [주요 도메인 모델](Database-주요-도메인-모델)
 - [경매방과 경매물품](Database-경매방과-경매물품)
 - [입찰](Database-입찰)
 - [낙찰 후보와 거래](Database-낙찰-후보와-거래)
 - [인덱스 설계](Database-인덱스-설계)
-- [Flyway 마이그레이션](Database-Flyway-마이그레이션)
 - [Soft Delete 정책](Database-Soft-Delete-정책)
 
 **📊 성능 측정**
