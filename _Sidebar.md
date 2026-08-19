@@ -69,6 +69,7 @@
 
 **📊 성능 측정**
 
+- [측정 기록과 결과](Performance-최종-결과)
 - [부하 테스트 전략](Performance-부하-테스트-전략)
 - [측정 지표](Performance-측정-지표)
 - [Baseline](Performance-Baseline)
@@ -77,7 +78,6 @@
 - [JVM 메모리와 GC](Performance-JVM-메모리-GC)
 - [결과 조회 캐싱](Performance-결과-조회-캐싱)
 - [Redis 전환 후 재측정](Performance-Redis-전환-후-재측정)
-- [최종 결과](Performance-최종-결과)
 
 **☁️ 인프라**
 
