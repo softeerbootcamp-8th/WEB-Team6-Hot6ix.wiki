@@ -75,7 +75,7 @@ Full GC 뒤 살아남은 객체 약 76MB에 `MinHeapFreeRatio=40`을 적용하�
 
 `t4g.small`(2GB)은 스왑과 GC 선택 조건을 함께 바꾸는 선택지지만 아직 실측하지 않았다. 비용과 기존 측정 조건도 달라지므로 설정 비교 뒤에 따로 판단한다.
 
-상세 수치와 계산은 [JVM 메모리 · Swap · Full GC](Performance-JVM-메모리-GC), 조사 흐름은 [Discussion #394](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/discussions/394)에 남겼다.
+상세 수치와 계산은 [JVM 메모리와 Swap, Full GC](Performance-JVM-메모리-GC), 조사 흐름은 [Discussion #394](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/discussions/394)에 남겼다.
 
 ---
 
