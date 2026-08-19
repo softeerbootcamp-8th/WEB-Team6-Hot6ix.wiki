@@ -132,7 +132,7 @@
 - [`backend/perf/run.sh`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/main/backend/perf/run.sh): 시딩, 워밍업, 측정, 지표 수집
 - [`backend/perf/grafana`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/main/backend/perf/grafana): 공용 대시보드와 데이터소스
 
-반면 실행별 `metrics.csv`, `summary.json`, JFR과 Grafana 캡처는 용량과 운영 정보 때문에 저장소에 커밋하지 않았습니다. 따라서 외부 평가자는 현재 공개 저장소만으로 이 페이지의 모든 집계값을 다시 계산할 수 없습니다. 대표 실행의 민감정보를 제거한 요약 데이터와 그래프를 공개하는 작업이 남아 있습니다.
+반면 실행별 `metrics.csv`, `summary.json`, JFR과 Grafana 캡처는 용량과 운영 정보 때문에 저장소에 커밋하지 않았습니다. 따라서 현재 공개 저장소만으로는 이 페이지의 모든 집계값을 다시 계산할 수 없습니다. 대표 실행의 민감정보를 제거한 요약 데이터와 그래프를 공개하는 작업이 남아 있습니다.
 
 **측정 방법에서 남길 것**
 
