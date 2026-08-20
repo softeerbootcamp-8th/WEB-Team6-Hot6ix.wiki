@@ -229,8 +229,6 @@ Rate Limiter가 활성화된 상태에서 측정한 처리량은 서버의 한�
 
 ## 코드 위치
 
-> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
-
 | 무엇 | 파일 |
 | --- | --- |
 | 인터페이스 | [`domain/bid/ratelimit/BidRateLimiter.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/ratelimit/BidRateLimiter.java) |
