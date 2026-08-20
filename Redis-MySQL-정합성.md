@@ -12,7 +12,7 @@
 - [커밋·ACK 장애와 단조 갱신](#mysql-커밋과-ack-사이의-장애)
 - [판정 원본 전환과 Fail-Stop](#판정-원본이-mysql로-전환되는-시점)
 - [내구성·복구·Consumer 지연](#redis-내구성과-정합성은-다른-문제다)
-- [SSE 정합성과 관측 지표](#sse-정합성과-저장-정합성은-구분한다)
+- [SSE 정합성](#sse-정합성과-저장-정합성은-구분한다)
 
 ## 정합성 모델
 
@@ -515,61 +515,6 @@ Redis 입찰 승인
 이는 Redis–MySQL 저장 정합성 문제가 아니라 실시간 화면 전달 문제입니다.
 
 현재 구조가 보장하는 것은 입찰 사건의 MySQL 반영 경로이며 SSE의 정확히 한 번 전달은 보장하지 않습니다.
-
-## 관측해야 할 지표
-
-| 지표 | 판단 |
-| --- | --- |
-| `upbid_bid_stream_backlog` | XDEL되지 않은 전체 레코드 |
-| `upbid_bid_stream_pending` | ACK되지 않은 PEL 이벤트 |
-| `upbid_bid_stream_lag_milliseconds` | 현재 처리 이벤트의 지연 |
-| `upbid_bid_stream_persist_seconds` | MySQL 반영 시간 |
-| `upbid_bid_stream_ack_failures_total` | 커밋 후 ACK 실패 |
-| `upbid_bid_stream_retries_total` | 재처리 발생 |
-| `upbid_bid_stream_quarantined_total` | 격리 이벤트 발생 |
-| `upbid_bid_stream_oldest_pending_age_seconds` | 가장 오래 막힌 이벤트 |
-| `upbid_bid_stream_halted` | Fail-Stop 상태 |
-| `upbid_auction_redis_seed_failures_total` | 시작 상태 준비 실패 |
-
-`requestId`, `itemId`, `userId`는 메트릭 label에 넣지 않습니다. 구체적인 이벤트는 구조화 로그, Stream record ID와 격리 원문으로 추적합니다.
-
-## 현재 보장하는 것
-
-- 같은 물품의 입찰 판정은 Redis Lua 안에서 순차 실행됨
-- 승인된 정상 경로에서 상태 변경과 Stream 이벤트가 함께 기록됨
-- MySQL 실패 이벤트는 ACK되지 않고 재전달됨
-- 동일 입찰 이벤트는 MySQL에 중복 저장되지 않음
-- 낮은 입찰의 늦은 반영이 현재가를 내리지 않음
-- 입찰과 마감 이벤트가 같은 Stream 순서를 따름
-- `ITEM_CLOSING` 최종 스냅샷으로 MySQL 상태를 최종화함
-- 문제가 있는 이벤트를 조용히 버리지 않고 파이프라인을 중단함
-
-## 현재 보장하지 않는 것
-
-- Redis와 MySQL의 동시 커밋
-- Redis와 MySQL이 모든 순간 같은 값인 것
-- Stream 이벤트의 정확히 한 번 전달
-- Redis 저장 장치까지 손실됐을 때 승인 입찰 복구
-- 격리된 이벤트의 자동 해결
-- SSE 이벤트의 정확히 한 번 전달
-- 무제한 backlog를 감당하는 것
-- 향후 병렬 Consumer에서도 자동으로 순서가 유지되는 것
-- Redis Cluster에서 현재 Key 설계를 그대로 사용하는 것
-
-## 검증한 항목
-
-현재 코드와 테스트에서 다음 항목을 검증합니다.
-
-- Lua 승인 뒤 Consumer가 새로 생성돼도 Stream 이벤트 반영
-- MySQL 커밋 후 ACK 전 종료 상황의 멱등 재처리
-- 동일 requestId 동시 재전송 시 승인 결과·Stream·DB 각각 한 건
-- 높은 입찰이 먼저 반영된 뒤 낮은 입찰이 와도 현재가 유지
-- 두 입찰과 마감을 Stream 순서대로 반영
-- MySQL 반영 실패 시 ACK·XDEL하지 않음
-- ACK 실패 시 원본을 삭제하지 않음
-- Pending을 새 이벤트보다 먼저 처리
-- 영구 실패 격리 후 원본 PEL 유지
-- 잘못된 이벤트 뒤의 입찰과 마감을 앞질러 처리하지 않음
 
 ## 관련 문서
 
