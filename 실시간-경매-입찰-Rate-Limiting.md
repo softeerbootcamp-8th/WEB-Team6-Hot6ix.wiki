@@ -134,7 +134,7 @@ Rate Limiter는 마감 예약이나 ShedLock에서 사용하는 기본 Redis 연
 
 > Spring Boot의 Redis 자동 설정은 `@ConditionalOnMissingBean(RedisConnectionFactory.class)` 조건으로 동작합니다. 애플리케이션에서 같은 타입의 Bean을 직접 등록하면 기본 자동 설정이 적용되지 않습니다. 이 경우 마감 예약과 ShedLock까지 Rate Limiter용 200ms 타임아웃을 사용할 수 있습니다.
 
-SSL 옵션은 Boot의 `LettuceConnectionConfiguration`과 같은 방식으로 `ClientOptions`에 직접 반영합니다. 이 설정이 빠지면 운영 Redis의 자체 서명 인증서를 신뢰하지 못해 TLS Handshake가 실패합니다. 실제로 #294에서 이 문제를 확인했습니다.
+SSL 옵션은 Boot의 `LettuceConnectionConfiguration`과 같은 방식으로 `ClientOptions`에 직접 반영합니다. 이 설정이 빠지면 운영 Redis의 자체 서명 인증서를 신뢰하지 못해 TLS Handshake가 실패합니다.
 
 ## fail-open
 
@@ -177,7 +177,7 @@ upbid:
 
 Rate Limit 설정은 실제 사용자가 직접 입찰하는 속도를 기준으로 잡았습니다. 반면 부하 테스트의 VU는 응답을 받자마자 다음 요청을 보내기 때문에, Rate Limiter를 켜 둔 채 측정하면 서버 처리량이 아니라 초당 2개인 토큰 충전 속도를 측정하게 됩니다. 실제 측정에서도 `seed.sh`의 연속 입찰이 7009 응답으로 거절되었습니다.
 
-Rate Limiter 자체를 검증하는 경우에는 `run.sh --bid-rate-limit on` 옵션으로 다시 활성화합니다(#319/#324).
+Rate Limiter 자체를 검증하는 경우에는 `run.sh --bid-rate-limit on` 옵션으로 다시 활성화합니다.
 
 ## SMS 발송 제한은 별개다
 
