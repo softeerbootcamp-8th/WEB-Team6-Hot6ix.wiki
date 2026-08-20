@@ -1,22 +1,22 @@
 # 입찰 Rate Limiting
 
-> 입찰 API에 **사용자 단위 Token Bucket**을 겁니다. Redis + Lua로 판정하고, Redis가 죽으면 **통과시킵니다(fail-open)**.
-> 리미터는 보조 방어선입니다. 입찰의 실제 규칙(금액·상태·중복)은 [Redis Lua 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰)이 지킵니다.
+> 입찰 API에는 사용자 단위 Token Bucket을 적용했습니다. 판정은 Redis Lua에서 처리하며, Redis 장애 시에는 입찰 요청을 허용하는 fail-open 방식으로 동작합니다.
+> Rate Limiter는 요청량을 조절하는 보조 장치입니다. 금액·상태·중복 요청과 같은 입찰 규칙은 [Redis Lua 원자적 입찰](실시간-경매-Redis-Lua-원자적-입찰)에서 별도로 검증합니다.
 
 ## 무엇을 막는가
 
-두 층을 구분합니다.
+입찰 요청은 Rate Limiting과 유효성 검증을 차례로 거칩니다. 두 단계가 담당하는 역할은 다음과 같습니다.
 
 ```text
 요청 수를 자른다        Token Bucket 리미터   → 연타, 스크립트 어뷰징, 한 사용자발 폭주
 입찰이 유효한지 판정한다  Redis Lua            → 현재가 미달, 입찰 단위, 자기 물품, 미참여, 마감 후
 ```
 
-리미터가 없어도 잘못된 입찰은 통과하지 못합니다. 리미터는 **거기까지 가는 요청의 수 자체를 줄이는 장치**입니다. 그래서 리미터가 죽었다고 입찰을 막지 않습니다.
+Rate Limiter가 동작하지 않더라도 유효하지 않은 입찰은 Lua 검증에서 거절됩니다. 따라서 Rate Limiter는 입찰의 정합성을 보장하기보다, 검증 단계까지 도달하는 요청 수를 줄여 과도한 요청으로부터 시스템을 보호하는 역할에 가깝습니다. 이 역할을 고려해 장애 시에는 입찰 자체를 막지 않도록 했습니다.
 
 ## 어디에 걸리나
 
-`BidRateLimitInterceptor`가 입찰 경로 하나에만 붙습니다.
+`BidRateLimitInterceptor`는 입찰 API 경로에만 등록되어 있습니다.
 
 ```java
 registry.addInterceptor(authInterceptor)
@@ -27,7 +27,7 @@ registry.addInterceptor(bidRateLimitInterceptor)
         .addPathPatterns("/api/v1/auction-items/*/bids");
 ```
 
-이 경로에 있는 핸들러는 `POST /api/v1/auction-items/{auctionItemId}/bids` 하나뿐입니다.
+현재 이 경로에 해당하는 핸들러는 `POST /api/v1/auction-items/{auctionItemId}/bids` 하나입니다.
 
 ```text
 요청
@@ -41,9 +41,9 @@ BidRateLimitInterceptor    요청 속성의 userId로 버킷을 소모한다
      BidController → Redis Lua 입찰 판정
 ```
 
-**등록 순서가 곧 실행 순서입니다.** `AuthInterceptor`가 먼저 돌아 `SessionKeys.USER_ID`를 요청 속성에 채워두므로, 리미터는 세션을 다시 열지 않고 그 값을 재사용합니다.
+인터셉터는 등록된 순서대로 실행됩니다. 먼저 실행되는 `AuthInterceptor`가 `SessionKeys.USER_ID`를 요청 속성에 저장하고, Rate Limiter는 이 값을 재사용합니다. 이 덕분에 Rate Limiter에서 세션을 다시 조회할 필요가 없습니다.
 
-요청 속성에 userId가 없으면 리미터는 그냥 통과시킵니다. 비로그인 요청은 `AuthInterceptor`가 이미 401로 막았거나 `@GuestAllowed`로 허용한 대상이라 리미터가 판단할 몫이 아니기 때문입니다.
+요청 속성에 userId가 없다면 Rate Limiter는 요청을 그대로 통과시킵니다. 비로그인 요청은 앞선 `AuthInterceptor`에서 401로 거절되거나 `@GuestAllowed`에 따라 허용되므로, Rate Limiter가 인증 여부까지 판단하지 않습니다.
 
 ## 버킷 키는 사용자 단위다
 
@@ -51,11 +51,11 @@ BidRateLimitInterceptor    요청 속성의 userId로 버킷을 소모한다
 rate-limit:bid:{userId}
 ```
 
-**물품별이 아니라 사용자별입니다.** 한 사람이 여러 물품에 동시에 입찰하면 그 요청들이 **하나의 버킷을 함께 소모**합니다. 제한하려는 대상이 "특정 물품에 몰리는 트래픽"이 아니라 "한 사용자가 쏟아내는 요청 수"이기 때문입니다.
+버킷은 물품이 아니라 사용자를 기준으로 생성합니다. 한 사용자가 여러 물품에 동시에 입찰하더라도 모든 요청이 같은 버킷을 사용합니다. 특정 물품에 요청이 몰리는 상황보다 한 사용자가 짧은 시간에 반복해서 보내는 요청을 제한하는 것이 목적이기 때문입니다.
 
 ## 알고리즘 — Token Bucket
 
-`backend/src/main/resources/lua/token_bucket.lua` 하나로 판정합니다. 버킷 상태(`tokens`, `last_refill`)를 Redis 해시 하나에 담습니다.
+판정 로직은 `backend/src/main/resources/lua/token_bucket.lua`에 구현되어 있습니다. 버킷의 현재 토큰 수(`tokens`)와 마지막 충전 시각(`last_refill`)은 하나의 Redis Hash에 저장합니다.
 
 ```text
 KEYS[1] 버킷 키
@@ -66,7 +66,7 @@ ARGV[3] requested_tokens     이번 요청이 소모할 토큰 수 (입찰은 �
 반환: 1(허용) 또는 0(거절)
 ```
 
-읽기·충전·차감·TTL 설정이 **한 스크립트 안에서 원자적으로** 끝납니다. 애플리케이션이 상태를 읽어와 계산한 뒤 다시 쓰는 방식이면 동시 요청 사이에 read-modify-write 경합이 생깁니다.
+Lua 스크립트는 상태 조회, 토큰 충전과 차감, TTL 설정을 한 번에 처리합니다. 애플리케이션에서 값을 읽고 계산한 뒤 다시 저장하면 동시 요청 사이에 read-modify-write 경쟁이 생길 수 있으므로, 이 과정을 Redis 안에서 원자적으로 수행하도록 했습니다.
 
 키에는 `EXPIRE`가 걸립니다.
 
@@ -74,11 +74,11 @@ ARGV[3] requested_tokens     이번 요청이 소모할 토큰 수 (입찰은 �
 local ttl = math.ceil(capacity / refill_rate)
 ```
 
-버킷이 가득 차는 데 걸리는 시간이 지나면 그 뒤로는 상태를 들고 있을 이유가 없습니다. 기본값(용량 5, 초당 2)이면 3초입니다.
+TTL은 빈 버킷이 다시 가득 차는 데 필요한 시간을 기준으로 계산합니다. 그 시간이 지나면 이전 버킷 상태를 유지할 필요가 없기 때문입니다. 기본 설정인 용량 5, 초당 충전량 2를 사용하면 TTL은 3초입니다.
 
 ### 시각을 Redis의 `TIME`에서 가져온다
 
-애플리케이션 서버 시각을 쓰지 않습니다. 여러 WAS가 각자의 시계로 `now`를 계산해 넘기면 서버 간 clock drift만큼 토큰이 과다·과소 충전됩니다. 스크립트를 실행하는 Redis 노드는 항상 하나이므로 `TIME`을 기준으로 삼으면 그 문제가 사라집니다.
+토큰 충전 시각은 애플리케이션 서버가 아니라 Redis의 `TIME` 명령으로 구합니다. 여러 WAS가 각자의 시각을 넘기면 서버 간 clock drift에 따라 충전량이 달라질 수 있습니다. Redis에서 직접 시각을 구하면 모든 요청이 같은 기준을 사용하게 됩니다.
 
 ### 채울 토큰이 있을 때만 `last_refill`을 전진시킨다
 
@@ -91,7 +91,7 @@ if refill > 0 then
 end
 ```
 
-토큰은 정수 단위로만 채웁니다. 이때 `refill`이 0인데도 `last_refill`을 지금으로 옮기면, 그 사이에 쌓인 **소수점 이하 토큰이 매번 버려집니다.** 요청이 잦을수록 이 절삭이 반복되어 장기적으로 리필이 느려집니다. 그래서 실제로 채울 토큰이 있을 때만 시각을 갱신합니다.
+토큰은 정수 단위로 충전합니다. `refill`이 0인 상황에서 `last_refill`까지 현재 시각으로 바꾸면, 아직 토큰 하나가 되지 못한 경과 시간이 사라집니다. 요청이 자주 들어올수록 이 절삭이 반복되어 실제 충전 속도가 설정값보다 느려질 수 있습니다. 이를 피하기 위해 토큰이 하나 이상 충전될 때만 `last_refill`을 갱신합니다.
 
 ### 거절할 때는 아무것도 쓰지 않는다
 
@@ -100,7 +100,7 @@ end
 return 0
 ```
 
-다음 요청이 `last_refill` 기준으로 경과 시간을 다시 계산하면 이번에 놓친 리필까지 포함되므로 **결과는 같습니다.** 대신 연타나 DoS 상황에서 매 거절마다 Redis 쓰기가 발생하는 것을 막을 수 있습니다. 거절이 폭주할 때가 정확히 Redis를 아껴야 하는 상황입니다.
+거절 시 상태를 저장하지 않아도 다음 요청에서 기존 `last_refill`을 기준으로 전체 경과 시간을 계산하므로 판정 결과는 달라지지 않습니다. 반면 반복 요청이나 DoS 상황에서 거절할 때마다 Redis 쓰기가 발생하는 것은 피할 수 있습니다.
 
 ## 설정값
 
@@ -113,32 +113,32 @@ return 0
 | `bid.refill-per-second` | `2` | `BID_RATE_LIMIT_REFILL_PER_SECOND` |
 | `redis.command-timeout` | `200ms` | `RATE_LIMIT_REDIS_TIMEOUT` |
 
-**버킷 크기와 리필 속도는 확정값이 아니라 제안값입니다.** 유효 입찰은 최고가를 1건씩 갱신하므로 사람 손으로 낼 수 있는 것은 초당 1~2건이 상한이고, `capacity` 5는 소프트클로즈 구간의 연타를 흡수하는 여유분입니다. 실사용 로그의 사용자별 req/s 분포로 재조정할 값이라 상수가 아니라 프로퍼티로 두었습니다.
+현재 버킷 크기와 충전 속도는 운영 로그를 바탕으로 확정한 값이 아니라 초기 설정값입니다. 유효한 입찰은 최고가를 한 건씩 갱신하고, 일반 사용자가 직접 입력할 수 있는 속도도 대체로 초당 1~2건 안쪽이라고 보았습니다. `capacity` 5는 Soft Close 구간에서 발생할 수 있는 짧은 연속 입력을 흡수하기 위한 여유입니다. 추후 사용자별 요청량 분포를 보고 조정할 수 있도록 상수가 아닌 프로퍼티로 관리합니다.
 
-`enabled: false`는 운영 중 리미터만 급히 내려야 할 때를 위한 스위치입니다. 이 경우 Redis를 아예 호출하지 않고 항상 허용합니다.
+`enabled: false`로 설정하면 Rate Limiter만 비활성화할 수 있습니다. 이때는 Redis를 호출하지 않고 모든 입찰 요청을 허용합니다.
 
 ## Redis 연결을 따로 쓴다
 
-리미터는 마감 예약·ShedLock이 쓰는 기본 Redis 연결을 쓰지 않고, `RateLimiterRedisClient`가 만든 **전용 커넥션**을 씁니다.
+Rate Limiter는 마감 예약이나 ShedLock에서 사용하는 기본 Redis 연결과 분리되어 있습니다. `RateLimiterRedisClient`가 별도의 커넥션을 생성해 사용합니다.
 
 | | 기본 연결 | 리미터 전용 |
 | --- | --- | --- |
 | 커맨드 타임아웃 | `spring.data.redis.timeout` (5s) | `upbid.rate-limit.redis.command-timeout` (200ms) |
 | 쓰는 곳 | 마감 예약, ShedLock, Seed 등 | 입찰 리미터 |
 
-같은 Redis 서버를 봅니다. 호스트·포트·인증정보·TLS 트러스트스토어는 Boot가 `spring.data.redis.*`로 구성한 `DataRedisConnectionDetails`에서 그대로 읽습니다(Testcontainers `@ServiceConnection`에서도 동일하게 채워집니다). **커맨드 타임아웃만 짧게** 가져가는 것이 분리의 목적입니다.
+두 연결은 같은 Redis 서버를 사용합니다. 호스트, 포트, 인증 정보, TLS Trust Store는 Spring Boot가 `spring.data.redis.*`로 구성한 `DataRedisConnectionDetails`에서 가져옵니다. Testcontainers의 `@ServiceConnection`을 사용할 때도 같은 방식으로 설정됩니다. 연결을 분리한 이유는 Rate Limiter에만 더 짧은 커맨드 타임아웃을 적용하기 위해서입니다.
 
 ### 커넥션을 빈으로 노출하지 않는다
 
-`RateLimiterRedisClient`는 `LettuceConnectionFactory`와 `StringRedisTemplate`을 **private 필드로만** 들고 있고, 밖에는 `execute`만 노출합니다.
+`RateLimiterRedisClient`는 `LettuceConnectionFactory`와 `StringRedisTemplate`을 내부 필드로만 관리하고, 외부에는 스크립트 실행을 위한 `execute` 메서드만 제공합니다.
 
-> Boot의 Redis 자동설정은 `@ConditionalOnMissingBean(RedisConnectionFactory.class)`로 동작합니다. 같은 타입의 빈을 애플리케이션이 하나라도 직접 등록하면 **기본 자동설정이 통째로 물러납니다.** 그러면 마감 예약과 ShedLock이 의도치 않게 리미터 전용 설정(200ms 타임아웃)으로 갈아타 버립니다.
+> Spring Boot의 Redis 자동 설정은 `@ConditionalOnMissingBean(RedisConnectionFactory.class)` 조건으로 동작합니다. 애플리케이션에서 같은 타입의 Bean을 직접 등록하면 기본 자동 설정이 적용되지 않습니다. 이 경우 마감 예약과 ShedLock까지 Rate Limiter용 200ms 타임아웃을 사용할 수 있습니다.
 
-SSL 옵션도 Boot의 `LettuceConnectionConfiguration`이 하는 것과 같은 방식으로 직접 `ClientOptions`에 반영합니다. 이걸 빠뜨리면 운영 Redis의 자체 서명 인증서를 신뢰하지 못해 TLS 핸드셰이크가 실패합니다(#294에서 겪은 함정).
+SSL 옵션은 Boot의 `LettuceConnectionConfiguration`과 같은 방식으로 `ClientOptions`에 직접 반영합니다. 이 설정이 빠지면 운영 Redis의 자체 서명 인증서를 신뢰하지 못해 TLS Handshake가 실패합니다. 실제로 #294에서 이 문제를 확인했습니다.
 
 ## fail-open
 
-Redis가 응답하지 않아도 입찰은 통과합니다.
+Redis가 응답하지 않더라도 입찰 요청은 통과시킵니다.
 
 ```java
 try {
@@ -150,11 +150,11 @@ try {
 }
 ```
 
-- **200ms만 붙들립니다.** 커맨드 타임아웃을 기본 연결(5초)보다 훨씬 짧게 잡은 이유가 이것입니다. Redis가 응답 없이 멈춰도 입찰 요청이 오래 붙들리지 않습니다.
-- **`null`도 허용 방향으로 처리합니다.** 정상 실행에서는 나오지 않는 값이지만, 나오더라도 fail-open과 같은 방향으로 둡니다.
-- 인터페이스가 "허용 여부"가 아니라 **"거절 여부"(`isRateLimited`)를 묻습니다.** 목(mock)의 기본 boolean 반환값이 `false`이므로, 이 방향으로 두면 리미터를 스텁하지 않은 테스트가 자동으로 "제한 없음"을 뜻해 그대로 통과합니다.
+- 커맨드 타임아웃은 기본 연결의 5초보다 짧은 200ms입니다. Redis가 응답하지 않을 때 입찰 요청이 오래 대기하지 않도록 한 값입니다.
+- 정상적인 스크립트 실행에서는 반환되지 않지만, 결과가 `null`인 경우에도 요청을 허용합니다.
+- 인터페이스는 허용 여부가 아니라 거절 여부를 `isRateLimited`로 반환합니다. Mock의 기본 boolean 값이 `false`이므로 Rate Limiter를 별도로 Stub하지 않은 테스트도 제한 없는 상태로 동작합니다.
 
-> 어뷰징 방어보다 서비스 가용성이 우선이라고 본 것입니다. 리미터가 죽어도 입찰의 실제 규칙은 Redis Lua와 DB가 그대로 지킵니다.
+> Rate Limiting 장애가 전체 입찰 장애로 이어지지 않도록 서비스 가용성을 우선했습니다. Rate Limiter를 우회한 요청도 입찰 Lua와 DB 제약을 그대로 거칩니다.
 
 ## 거절 응답
 
@@ -162,7 +162,7 @@ try {
 HTTP 429  code 7009  "요청이 너무 많습니다. 잠시 후 다시 시도해주세요."
 ```
 
-`BidErrorType.TOO_MANY_BIDS`이고, 인터셉터가 `ApplicationException`으로 던져 `GlobalExceptionHandler`가 공통 형식으로 내보냅니다.
+거절된 요청에는 `BidErrorType.TOO_MANY_BIDS`를 사용합니다. 인터셉터가 `ApplicationException`을 던지면 `GlobalExceptionHandler`가 공통 에러 응답으로 변환합니다.
 
 ## 부하 테스트에서는 꺼 둔다
 
@@ -175,13 +175,13 @@ upbid:
       enabled: ${BID_RATE_LIMIT_ENABLED:false}
 ```
 
-서비스 규칙(초당 1~2건 상한)은 **실사용자 손 속도** 기준입니다. 부하 테스트 VU는 응답을 받는 즉시 다음 요청을 쏘므로, 켜 두면 서버 처리량이 아니라 **버킷의 재충전 속도(초당 2건)를 재게 됩니다.** 실측에서는 `seed.sh`의 연속 입찰조차 7009로 거절됐습니다.
+Rate Limit 설정은 실제 사용자가 직접 입찰하는 속도를 기준으로 잡았습니다. 반면 부하 테스트의 VU는 응답을 받자마자 다음 요청을 보내기 때문에, Rate Limiter를 켜 둔 채 측정하면 서버 처리량이 아니라 초당 2개인 토큰 충전 속도를 측정하게 됩니다. 실제 측정에서도 `seed.sh`의 연속 입찰이 7009 응답으로 거절되었습니다.
 
-리미터 자체를 검증하려면 `run.sh --bid-rate-limit on`으로 되돌립니다(#319/#324).
+Rate Limiter 자체를 검증하는 경우에는 `run.sh --bid-rate-limit on` 옵션으로 다시 활성화합니다(#319/#324).
 
 ## SMS 발송 제한은 별개다
 
-전화번호 인증의 발송 제한은 이 Token Bucket과 **다른 구조**입니다. Redis Lua가 아니라 `VerificationCodeStore`의 발송 이력으로 세고, 키는 userId가 아니라 **전화번호**입니다.
+전화번호 인증의 발송 제한은 입찰 Token Bucket과 별도로 구현되어 있습니다. Redis Lua 대신 `VerificationCodeStore`의 발송 이력을 사용하며, userId가 아닌 전화번호를 기준으로 제한합니다.
 
 | 제한 | 값 | 에러 |
 | --- | --- | --- |
@@ -191,9 +191,9 @@ upbid:
 | 서비스 전체 일일 발송 | 500건 | `DAILY_TOTAL_LIMIT_EXCEEDED` |
 | 인증번호 입력 실패 | 5회 (초과 시 코드 폐기) | `CODE_MAX_FAIL_EXCEEDED` |
 
-마지막 총량 제한은 어뷰징 방어가 아니라 **과금 방어**입니다.
+서비스 전체 일일 발송량 제한은 사용자 어뷰징뿐 아니라 SMS 과금이 예상보다 커지는 상황을 막기 위한 장치입니다.
 
-Slack 알림도 자체 쿨다운(`SlackRateLimiter`)을 갖고 있지만, 이쪽은 Redis가 아니라 인스턴스 메모리(`ConcurrentHashMap`) 기반입니다. logback이 만드는 `SlackAppender`가 쓰는 객체라 Spring 빈이 될 수 없기 때문입니다 ([Slack 알림](Monitoring-Slack-알림)).
+Slack 알림에도 별도의 쿨다운(`SlackRateLimiter`)이 있습니다. 다만 Redis가 아닌 인스턴스 메모리의 `ConcurrentHashMap`을 사용합니다. Logback이 생성하는 `SlackAppender` 내부 객체라 Spring Bean으로 관리하기 어렵기 때문입니다 ([Slack 알림](Monitoring-Slack-알림)).
 
 ## 테스트
 
@@ -209,23 +209,23 @@ Slack 알림도 자체 쿨다운(`SlackRateLimiter`)을 갖고 있지만, 이쪽
 
 ### 리미터를 정합성 방어로 쓰지 않는다
 
-fail-open이므로 **리미터는 언제든 통째로 무력화될 수 있습니다.** 중복 입찰이나 금액 규칙을 리미터가 막아 줄 것으로 기대하면 안 됩니다. 그건 Redis Lua와 `bids`의 UNIQUE 제약이 하는 일입니다.
+fail-open 정책에서는 Redis 장애나 비정상 응답이 발생하면 Rate Limiting이 적용되지 않습니다. 따라서 중복 입찰이나 금액 규칙을 Rate Limiter에 의존해서는 안 됩니다. 해당 검증은 Redis Lua와 `bids` 테이블의 UNIQUE 제약이 담당합니다.
 
 ### 버킷은 물품을 구분하지 않는다
 
-같은 사용자가 여러 물품에 동시에 입찰하면 **합산되어 하나의 버킷을 소모합니다.** 여러 물품이 동시에 소프트클로즈에 들어가는 상황에서 정상 사용자가 걸릴 수 있습니다. 값을 조정할 때 이 점을 함께 봐야 합니다.
+같은 사용자가 여러 물품에 입찰하면 모든 요청이 하나의 버킷에서 차감됩니다. 여러 물품이 동시에 Soft Close 구간에 들어가면 정상적인 사용자도 제한될 수 있으므로, 용량과 충전 속도를 조정할 때 이 상황을 함께 고려해야 합니다.
 
 ### `refill-per-second`를 0으로 두지 않는다
 
-TTL을 `capacity / refill_rate`로 계산하므로 0이면 이 식이 성립하지 않아 스크립트가 실패하고, fail-open 규칙에 따라 리미터가 통째로 무력화됩니다. 리미터를 끄려면 `enabled: false`를 씁니다.
+TTL을 `capacity / refill_rate`로 계산하므로 `refill-per-second`가 0이면 스크립트 실행이 실패합니다. 이후 fail-open 정책에 따라 모든 요청이 허용됩니다. Rate Limiter를 의도적으로 끌 때는 값을 0으로 바꾸지 말고 `enabled: false`를 사용해야 합니다.
 
 ### 부하 테스트 결과를 볼 때 리미터 상태를 먼저 확인한다
 
-리미터가 켜진 채로 잰 처리량은 서버 한계가 아니라 버킷 재충전 속도입니다. 요청이 물품 행 락까지 도달하지 않으므로 락 지표도 의미가 없습니다.
+Rate Limiter가 활성화된 상태에서 측정한 처리량은 서버의 한계가 아니라 버킷 충전 속도에 가까운 값입니다. 요청이 실제 입찰 처리 단계까지 도달하지 않을 수 있으므로 DB 락을 비롯한 후속 지표도 함께 왜곡됩니다.
 
 ### 전용 커넥션을 빈으로 꺼내지 않는다
 
-`RateLimiterRedisClient` 안의 `LettuceConnectionFactory`를 `@Bean`으로 노출하는 순간 Boot의 Redis 자동설정이 물러나고, 애플리케이션 전체가 200ms 타임아웃을 쓰게 됩니다.
+`RateLimiterRedisClient` 내부의 `LettuceConnectionFactory`를 `@Bean`으로 등록하면 Spring Boot의 기본 Redis 자동 설정이 적용되지 않습니다. 그 결과 애플리케이션 전체 Redis 연결에 Rate Limiter용 200ms 타임아웃이 적용될 수 있습니다.
 
 ## 코드 위치
 
