@@ -4,8 +4,6 @@
 > 경매 진행 중에는 Redis를 판정 원본으로 사용하고, Redis가 확정한 사건을 Stream으로 MySQL에 전달한 뒤 마감 커밋이 완료되면 MySQL을 최종 원본으로 전환합니다.
 
 > **이 문서의 책임:** 두 저장소 사이의 성공 의미·실패 시점·멱등성·판정 원본 전환을 설명합니다. Redis 자료구조 자체와 Consumer 구현 세부는 각각의 전문 문서로 넘깁니다.
->
-> **대표 구현:** [PR #337 — Redis Lua와 Stream 기반 입찰 처리 전환](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/337) · [PR #352 — Stream 재처리 안전장치](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/pull/352)
 
 ## 목차
 
@@ -15,8 +13,6 @@
 - [판정 원본 전환과 Fail-Stop](#판정-원본이-mysql로-전환되는-시점)
 - [내구성·복구·Consumer 지연](#redis-내구성과-정합성은-다른-문제다)
 - [SSE 정합성과 관측 지표](#sse-정합성과-저장-정합성은-구분한다)
-- [보장 범위와 남은 과제](#현재-보장하는-것)
-- [고정 코드 링크](#코드-위치)
 
 ## 정합성 모델
 
@@ -42,8 +38,6 @@ MySQL
 | 입찰 진행 중 | Redis | 비동기로 따라가는 영속 사본 |
 | Redis `CLOSING` 이후 DB 반영 전 | Redis | 최종 스냅샷 반영 대기 |
 | MySQL 마감 커밋 이후 | MySQL | 입찰 이력·낙찰 결과의 최종 원본 |
-
-따라서 “DB가 항상 Source of Truth”라고 설명하면 현재 구현을 정확히 표현할 수 없습니다.
 
 현재 결정은 다음과 같습니다.
 
@@ -71,7 +65,7 @@ MySQL 저장 성공
 
 - 사용자 응답이 다시 MySQL 커밋에 종속됨
 - 구현과 장애 복구 절차가 복잡해짐
-- Redis를 도입해 DB Hot Row 경합을 줄이려던 목적이 약해짐
+- Redis를 도입해 DB 락 경합을 줄이려던 목적이 약해짐
 - Redis와 MySQL 사이의 불확실한 중간 상태는 여전히 별도로 처리해야 함
 
 따라서 두 저장소의 동시 커밋을 시도하지 않고 다음 방식으로 문제를 풀었습니다.
@@ -83,7 +77,7 @@ Redis에서 상태 변경과 전달 이벤트 생성을 함께 수행
 → 커밋을 확인한 뒤 ACK
 ```
 
-이는 강한 일관성이 아니라 내구성 있는 전달과 멱등 처리를 이용한 최종 일관성 모델입니다.
+이는 강한 일관성이 아니라 내구성 있는 전달과 멱등 처리를 이용하고자 한 것입니다.
 
 ## 입찰 성공 응답의 의미
 
@@ -103,7 +97,7 @@ Redis에서 상태 변경과 전달 이벤트 생성을 함께 수행
 
 > Redis가 입찰을 승인했고, 최신 상태와 MySQL에 전달할 이벤트를 Redis에 기록했습니다.
 
-응답 시점에는 MySQL에 `Bid`가 아직 없을 수 있습니다. Consumer lag가 존재하는 동안 다음 상태는 정상입니다.
+응답 시점에는 MySQL에 `Bid`가 아직 없을 수 있습니다.
 
 ```text
 Redis currentPrice = 20,000원
@@ -111,7 +105,7 @@ MySQL currentPrice = 10,000원
 MySQL bids에 20,000원 입찰 없음
 ```
 
-이때 진행 중 입찰 판정이 MySQL을 읽으면 낡은 값을 보게 됩니다. 따라서 경매 중 판정은 반드시 Redis를 사용해야 합니다.
+이때 진행 중 입찰 판정이 MySQL을 읽으면 예전 값을 보게 됩니다. 따라서 경매 중 판정은 반드시 Redis를 사용해야 합니다.
 
 ## Lua가 묶는 원자성 경계
 
@@ -341,7 +335,7 @@ IN_PROGRESS
 → SOLD 또는 FAILED
 ```
 
-Redis의 `CLOSING`은 새로운 입찰을 차단하지만 MySQL 최종화가 아직 끝나지 않았음을 나타내는 전이 상태입니다.
+Redis의 `CLOSING`은 새로운 입찰을 차단하지만 MySQL 영속화가 아직 끝나지 않았음을 나타내는 전이 상태입니다.
 
 MySQL의 `SOLD` 또는 `FAILED` 커밋이 완료되면 다음 작업은 MySQL을 기준으로 수행합니다.
 
@@ -383,13 +377,14 @@ auction:bid:stream:quarantine
 ```text
 가용성보다 순서와 정합성 우선
 
-영구 실패 이벤트
-→ 격리 기록
-→ 원본은 PEL 유지
-→ 뒤 이벤트 처리 중단
+영구 실패 또는 재시도 소진
+→ 격리 Stream에 복사본 기록
+→ 원본 XACK: PEL에서 제거
+→ 원본 XDEL: Stream 본문에서 삭제
+→ 뒤 이벤트 처리 계속
 ```
 
-이 정책은 한 이벤트가 전체 단일 Stream을 멈추게 하는 Head-of-Line Blocking을 만듭니다. 현재는 의도한 Fail-Stop 동작이며, 운영자가 원인을 고치거나 Redis와 MySQL을 대조한 뒤 수동 복구해야 합니다.
+이 격리 Stream에 있는 이벤트는 운영자가 원인을 고치거나 Redis와 MySQL을 대조한 뒤 수동 복구해야 합니다.
 
 ## 장애 시점별 결과
 
@@ -467,7 +462,7 @@ Redis 물품 Hash 없음
 → 입찰 거절
 ```
 
-기동 시와 주기적으로 실행되는 `AuctionRedisSeedRecoveryRunner`가 MySQL의 진행 중 물품을 확인해 누락된 Seed를 다시 생성합니다.
+주기적으로 실행되는 `AuctionRedisSeedRecoveryRunner`가 MySQL의 진행 중 물품을 확인해 누락된 Seed를 다시 생성합니다.
 
 이 방식은 잘못된 값을 기준으로 입찰을 승인하는 것보다 일시적인 입찰 불가를 선택합니다.
 
@@ -498,7 +493,7 @@ Consumer가 중단된 상태에서도 Redis 입찰 승인은 계속될 수 있�
 
 ## SSE 정합성과 저장 정합성은 구분한다
 
-입찰 승인 SSE는 Redis Lua 승인 직후 best-effort로 발행합니다.
+입찰 승인 SSE는 Redis Lua 승인 직후 발행합니다.
 
 ```text
 Lua 승인
@@ -575,38 +570,6 @@ Redis 입찰 승인
 - Pending을 새 이벤트보다 먼저 처리
 - 영구 실패 격리 후 원본 PEL 유지
 - 잘못된 이벤트 뒤의 입찰과 마감을 앞질러 처리하지 않음
-
-## 남은 과제
-
-- Redis 재시작·강제 종료·EC2 재부팅 복구 실험
-- AOF에서 Hash·Stream·PEL이 함께 복구되는지 검증
-- 배포 환경에서 승인 유입량과 Consumer 처리량 비교
-- backlog와 lag를 기준으로 한 입찰 차단 임계값 결정
-- 영구 실패 이벤트 운영 복구 절차 훈련
-- `ACK 성공·XDEL 실패` 레코드 정리 정책
-- Stream 파티셔닝 시 `itemId` 단위 순서 보장
-- 마감 후 Redis Key 정리 유예 시간 실측
-- SSE 전달 누락과 재연결 정책 별도 검증
-- 저장소의 `CLAUDE.md`에 남은 “DB가 항상 Source of Truth” 규칙을 현재 단계별 원본 계약과 맞추기
-
-## 코드 위치
-
-> 아래 링크는 [`c06620f3`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/tree/c06620f37ec11cd53f4039de4a897af474d71d0c) 기준 permalink입니다. 이후 코드가 바뀌어도 이 문서가 설명한 구현을 그대로 확인할 수 있습니다.
-
-| 역할 | 코드 |
-| --- | --- |
-| 입찰 판정과 Stream 생성 | [`backend/src/main/resources/lua/bid.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/bid.lua) |
-| 마감 판정과 Stream 생성 | [`backend/src/main/resources/lua/close-auction.lua`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/resources/lua/close-auction.lua) |
-| Redis 입찰 호출 | [`domain/auction/store/AuctionRedisStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisStore.java) |
-| 입찰 API 흐름 | [`domain/bid/service/BidService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidService.java) |
-| Stream 이벤트 계약 | [`domain/bid/stream/BidStreamEvent.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamEvent.java) |
-| Stream Consumer | [`domain/bid/stream/BidStreamConsumer.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamConsumer.java) |
-| MySQL 멱등 반영 | [`domain/bid/service/BidStreamPersistenceService.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/service/BidStreamPersistenceService.java) |
-| 실패 분류 | [`domain/bid/stream/BidStreamFailureClassifier.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamFailureClassifier.java) |
-| 격리 저장 | [`domain/bid/stream/BidStreamQuarantineStore.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/stream/BidStreamQuarantineStore.java) |
-| Bid requestId 제약 | [`domain/bid/entity/Bid.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/bid/entity/Bid.java) |
-| 물품 단조 갱신 | [`domain/auction/entity/AuctionItem.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/entity/AuctionItem.java) |
-| Seed 복구 | [`domain/auction/store/AuctionRedisSeedRecoveryRunner.java`](https://github.com/softeerbootcamp-8th/WEB-Team6-Hot6ix/blob/c06620f37ec11cd53f4039de4a897af474d71d0c/backend/src/main/java/com/hot6ix/upbid/domain/auction/store/AuctionRedisSeedRecoveryRunner.java) |
 
 ## 관련 문서
 
