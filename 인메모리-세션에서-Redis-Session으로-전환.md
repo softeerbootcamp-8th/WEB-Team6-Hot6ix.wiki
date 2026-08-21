@@ -144,7 +144,7 @@ Redis 쓰기에 실패해도 유저가 재로그인 함으로써 세션이 정�
 | **`@GuestAllowed`이며 `@LoginUserId`를 사용하는 API** | 조회함 | 세션이 있으면 사용자 ID를 전달하고, 없어도 요청은 허용한다. |
 | **`@GuestAllowed`이며 `@LoginUserId`를 사용하지 않는 API** | 조회하지 않음 | 요청 처리에 인증 정보가 필요하지 않으므로 Redis 조회를 생략한다. |
 
-> **  : `@GuestAllowed`이면서 `@LoginUserId` 파라미터가 없는 요청은 세션 조회 생략**
+> 선택 방안 : `@GuestAllowed`이면서 `@LoginUserId` 파라미터가 없는 요청은 세션 조회 생략
 
 `@GuestAllowed`만 확인해 모든 공개 API의 세션 조회를 생략하면, 선택적으로 로그인 사용자 정보가 필요한 API에 사용자 ID를 전달할 수 없다. 따라서 두 어노테이션의 사용 여부를 함께 확인하도록 했다.
 
